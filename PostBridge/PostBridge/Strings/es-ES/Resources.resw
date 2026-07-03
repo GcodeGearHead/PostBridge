@@ -1,0 +1,628 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="TrayIcon.ToolTipText" xml:space="preserve">
+    <value>Servidor PostBridge</value>
+  </data>
+  <data name="LocString1.Text" xml:space="preserve">
+    <value>Abrir PostBridge</value>
+  </data>
+  <data name="NavHome.Content" xml:space="preserve"><value>Inicio</value></data>
+  <data name="NavHeaderPrinters.Content" xml:space="preserve"><value>Impresoras</value></data>
+  <data name="NavPrinters.Content" xml:space="preserve"><value>Impresoras</value></data>
+  <data name="NavUsb.Content" xml:space="preserve"><value>Dispositivos USB</value></data>
+  <data name="NavHeaderTickets.Content" xml:space="preserve"><value>Tickets</value></data>
+  <data name="NavDesigner.Content" xml:space="preserve"><value>Diseñador de tickets</value></data>
+  <data name="NavQueue.Content" xml:space="preserve"><value>Cola de impresión</value></data>
+  <data name="NavHeaderConnection.Content" xml:space="preserve"><value>Conexión</value></data>
+  <data name="NavBridge.Content" xml:space="preserve"><value>Conector</value></data>
+  <data name="HomeHello.Text" xml:space="preserve"><value>Hola, vamos a imprimir</value></data>
+  <data name="HomeSubtitle.Text" xml:space="preserve"><value>Gestiona tus impresoras térmicas e imprime desde cualquier web o equipo.</value></data>
+  <data name="HomeStatusLabel.Text" xml:space="preserve"><value>Conector de impresión</value></data>
+  <data name="HomeOpenConnector.Text" xml:space="preserve"><value>Abrir</value></data>
+  <data name="HomeDoWhat.Text" xml:space="preserve"><value>¿Qué quieres hacer?</value></data>
+  <data name="HomePrintersOne" xml:space="preserve"><value>{0} impresora</value></data>
+  <data name="HomePrintersMany" xml:space="preserve"><value>{0} impresoras</value></data>
+  <data name="TileConfigTitle.Text" xml:space="preserve"><value>Configura tu impresora</value></data>
+  <data name="TileConfigDesc.Text" xml:space="preserve"><value>Detecta el modelo y aplica la mejor configuración.</value></data>
+  <data name="TileWebUsbTitle.Text" xml:space="preserve"><value>Modo navegador (WebUSB)</value></data>
+  <data name="TileWebUsbDesc.Text" xml:space="preserve"><value>Usa la impresora desde el navegador o restaura el driver nativo.</value></data>
+  <data name="TilePrintersTitle.Text" xml:space="preserve"><value>Tus impresoras</value></data>
+  <data name="TilePrintersDesc.Text" xml:space="preserve"><value>Ve y administra todas tus impresoras.</value></data>
+  <data name="TileDesignTitle.Text" xml:space="preserve"><value>Crea un ticket</value></data>
+  <data name="TileDesignDesc.Text" xml:space="preserve"><value>Diseña con texto, QR, código de barras y logo.</value></data>
+  <data name="TileConnectorTitle.Text" xml:space="preserve"><value>Enciende el conector</value></data>
+  <data name="TileConnectorDesc.Text" xml:space="preserve"><value>Recibe impresiones en local o en red.</value></data>
+  <data name="TileQueueTitle.Text" xml:space="preserve"><value>Cola de impresión</value></data>
+  <data name="TileQueueDesc.Text" xml:space="preserve"><value>Controla, reintenta y sigue cada trabajo.</value></data>
+  <data name="NetExpose.Text" xml:space="preserve"><value>Exponer en la red local</value></data>
+  <data name="NetExposeHint.Text" xml:space="preserve"><value>Apagado: solo este equipo (localhost). Encendido: otros dispositivos de la red pueden imprimir.</value></data>
+  <data name="NetToggle.OffContent" xml:space="preserve"><value>Local</value></data>
+  <data name="NetToggle.OnContent" xml:space="preserve"><value>Red</value></data>
+  <data name="PortLabel.Text" xml:space="preserve"><value>Puerto del conector</value></data>
+  <data name="PortHint.Text" xml:space="preserve"><value>Puerto TCP donde escucha el bridge. Cambiarlo reinicia el conector.</value></data>
+  <data name="ApiKeyLabel.Text" xml:space="preserve"><value>Clave de API</value></data>
+  <data name="ApiKeyHint.Text" xml:space="preserve"><value>Opcional. Si la defines, los clientes deben enviarla en la cabecera X-API-Key.</value></data>
+  <data name="ApiKeyBox.PlaceholderText" xml:space="preserve"><value>Sin clave (abierto)</value></data>
+  <data name="ReqLogTitle.Text" xml:space="preserve"><value>Peticiones en vivo</value></data>
+  <data name="ReqLogHint.Text" xml:space="preserve"><value>Llamadas HTTP entrantes atendidas por el conector.</value></data>
+  <data name="ReqLogClear.Text" xml:space="preserve"><value>Limpiar</value></data>
+  <data name="ReqLogEmpty.Text" xml:space="preserve"><value>Aún no hay peticiones.</value></data>
+  <data name="AddPrinterTitle.Text" xml:space="preserve"><value>Añadir impresora (red / serial)</value></data>
+  <data name="AddPrinterHint.Text" xml:space="preserve"><value>Conecta impresoras por IP:puerto (raw 9100) o puerto COM, imprimiendo vía ESC/POS.</value></data>
+  <data name="AddPrinterName.PlaceholderText" xml:space="preserve"><value>Nombre de la impresora</value></data>
+  <data name="AddPrinterTypeNet.Content" xml:space="preserve"><value>Red</value></data>
+  <data name="AddPrinterTypeSerial.Content" xml:space="preserve"><value>Serial</value></data>
+  <data name="AddPrinterHost.PlaceholderText" xml:space="preserve"><value>192.168.1.50</value></data>
+  <data name="AddPrinterPort.Header" xml:space="preserve"><value>Puerto</value></data>
+  <data name="AddPrinterCom.PlaceholderText" xml:space="preserve"><value>Puerto COM</value></data>
+  <data name="AddPrinterProbe.Text" xml:space="preserve"><value>Probar</value></data>
+  <data name="AddPrinterSave.Text" xml:space="preserve"><value>Añadir</value></data>
+  <data name="AddPrinterTest.Text" xml:space="preserve"><value>Prueba</value></data>
+  <data name="ProbeOk" xml:space="preserve"><value>Accesible</value></data>
+  <data name="ProbeFail" xml:space="preserve"><value>No accesible</value></data>
+  <data name="PrinterAddedMsg" xml:space="preserve"><value>Impresora añadida</value></data>
+  <data name="PrinterRemovedMsg" xml:space="preserve"><value>Impresora eliminada</value></data>
+  <data name="AddPrinterInvalid" xml:space="preserve"><value>Indica nombre y dirección</value></data>
+  <data name="SettingsPageSubtitle.Text" xml:space="preserve"><value>Tema, idioma, conector y opciones de seguridad.</value></data>
+  <data name="ManualPrintersTitle.Text" xml:space="preserve"><value>Impresoras de red / serial</value></data>
+  <data name="ManualPrintersHint.Text" xml:space="preserve"><value>Impresoras por IP:puerto o COM, añadidas manualmente.</value></data>
+  <data name="ManualPrintersEmpty.Text" xml:space="preserve"><value>Ninguna registrada todavía.</value></data>
+  <data name="AddPrinterManual.Text" xml:space="preserve"><value>Registrar manual</value></data>
+  <data name="AddPrinterDialog.Title" xml:space="preserve"><value>Registrar impresora</value></data>
+  <data name="AddPrinterDialog.PrimaryButtonText" xml:space="preserve"><value>Añadir</value></data>
+  <data name="AddPrinterDialog.CloseButtonText" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="UsbTitle.Text" xml:space="preserve"><value>Dispositivos USB y driver</value></data>
+  <data name="UsbSubtitle.Text" xml:space="preserve"><value>Autoconfigura impresoras y cambia entre el driver nativo y WinUSB (WebUSB).</value></data>
+  <data name="UsbScan.Text" xml:space="preserve"><value>Examinar</value></data>
+  <data name="PrintersWinSettings.Text" xml:space="preserve"><value>Ajustes de Windows</value></data>
+  <data name="EndpointsTitle.Text" xml:space="preserve"><value>Direcciones</value></data>
+  <data name="EndpointLocalLabel.Text" xml:space="preserve"><value>Local</value></data>
+  <data name="EndpointNetworkLabel.Text" xml:space="preserve"><value>Red</value></data>
+  <data name="EndpointNetworkHint.Text" xml:space="preserve"><value>Solo accesible con el modo Red activado. Puede requerir permiso de administrador o del firewall.</value></data>
+  <data name="CopyDone.Title" xml:space="preserve"><value>Copiado</value></data>
+  <data name="CopyDoneFormat" xml:space="preserve"><value>Copiado: {0}</value></data>
+  <data name="DesignerVarsTitle.Text" xml:space="preserve"><value>Variables</value></data>
+  <data name="DesignerVarsHint.Text" xml:space="preserve"><value>Insértalas en el diseño; al imprimir se reemplazan por los valores recibidos.</value></data>
+  <data name="DesignerVarName.PlaceholderText" xml:space="preserve"><value>nombre</value></data>
+  <data name="DesignerVarDefault.PlaceholderText" xml:space="preserve"><value>valor por defecto</value></data>
+  <data name="DesignerVarInsert.Text" xml:space="preserve"><value>Insertar</value></data>
+  <data name="DesignerAddColumns.Text" xml:space="preserve"><value>Columnas</value></data>
+  <data name="DesignerAddSpace.Text" xml:space="preserve"><value>Espacio</value></data>
+  <data name="TtSpaceLines.Text" xml:space="preserve"><value>Líneas en blanco</value></data>
+  <data name="DesignerAddColumn.Text" xml:space="preserve"><value>Añadir columna</value></data>
+  <data name="VarFormTitle" xml:space="preserve"><value>Variable</value></data>
+  <data name="VarFormName" xml:space="preserve"><value>Nombre</value></data>
+  <data name="VarFormDefault" xml:space="preserve"><value>Valor por defecto</value></data>
+  <data name="VarFormDesc" xml:space="preserve"><value>Descripción</value></data>
+  <data name="DesignerVarsEmpty" xml:space="preserve"><value>Aún no hay variables</value></data>
+  <data name="PrinterModeInstalled" xml:space="preserve"><value>Instalada</value></data>
+  <data name="PrinterModeWebUsb" xml:space="preserve"><value>WebUSB</value></data>
+  <data name="PrinterModeNative" xml:space="preserve"><value>Nativo</value></data>
+  <data name="PrinterModeUnknown" xml:space="preserve"><value>Desconocido</value></data>
+  <data name="UsbInfoBar.Title" xml:space="preserve"><value>Modo WebUSB</value></data>
+  <data name="UsbInfoBar.Message" xml:space="preserve"><value>Al instalar WinUSB la impresora deja de estar disponible para la impresión normal de Windows hasta que restaures el driver nativo. Requiere permisos de administrador y, en Windows moderno, un paquete de driver firmado.</value></data>
+  <data name="UsbAutoConfig.Text" xml:space="preserve"><value>Autoconfigurar</value></data>
+  <data name="UsbInstall.Text" xml:space="preserve"><value>Instalar WebUSB</value></data>
+  <data name="UsbRestore.Text" xml:space="preserve"><value>Restaurar nativo</value></data>
+  <data name="UsbEmpty.Text" xml:space="preserve"><value>No se han detectado impresoras USB. Conecta una y pulsa Examinar.</value></data>
+  <data name="QueueTitle.Text" xml:space="preserve"><value>Cola de impresión</value></data>
+  <data name="QueueSubtitle.Text" xml:space="preserve"><value>Trabajos enviados a las impresoras. Se procesan uno a uno.</value></data>
+  <data name="QueuePrinterCombo.PlaceholderText" xml:space="preserve"><value>Impresora</value></data>
+  <data name="QueuePrintBtn.Text" xml:space="preserve"><value>Imprimir ticket activo</value></data>
+  <data name="QueueColJob.Text" xml:space="preserve"><value>Trabajo</value></data>
+  <data name="QueueColPrinter.Text" xml:space="preserve"><value>Impresora</value></data>
+  <data name="QueueColSource.Text" xml:space="preserve"><value>Origen</value></data>
+  <data name="QueueColStatus.Text" xml:space="preserve"><value>Estado</value></data>
+  <data name="QueueColActions.Text" xml:space="preserve"><value>Acciones</value></data>
+  <data name="QueueEmpty.Text" xml:space="preserve"><value>La cola está vacía. Usa «Imprimir ticket activo» o envía un POST /print.</value></data>
+  <data name="QueueStatusQueued" xml:space="preserve"><value>En cola</value></data>
+  <data name="QueueStatusPrinting" xml:space="preserve"><value>Imprimiendo</value></data>
+  <data name="QueueStatusCompleted" xml:space="preserve"><value>Completado</value></data>
+  <data name="QueueStatusFailed" xml:space="preserve"><value>Error</value></data>
+  <data name="QueueStatusCancelled" xml:space="preserve"><value>Cancelado</value></data>
+  <data name="LocString2.Text" xml:space="preserve">
+    <value>Salir</value>
+  </data>
+  <data name="LocString3.Text" xml:space="preserve">
+    <value>PostBridge</value>
+  </data>
+  <data name="LocString4.Text" xml:space="preserve">
+    <value>Puente para Impresoras Térmicas</value>
+  </data>
+  <data name="TitleStatusText.Text" xml:space="preserve">
+    <value>Detenido</value>
+  </data>
+  <data name="LocString5.Content" xml:space="preserve">
+    <value>Inicio</value>
+  </data>
+  <data name="LocString6.Content" xml:space="preserve">
+    <value>Puente</value>
+  </data>
+  <data name="LocString7.Content" xml:space="preserve">
+    <value>Impresoras</value>
+  </data>
+  <data name="LocString8.Content" xml:space="preserve">
+    <value>Crear Tickets</value>
+  </data>
+  <data name="LocString9.Content" xml:space="preserve">
+    <value>Este Equipo</value>
+  </data>
+  <data name="LocString10.Content" xml:space="preserve">
+    <value>Configuración</value>
+  </data>
+  <data name="LocString11.Text" xml:space="preserve">
+    <value>Centro PostBridge</value>
+  </data>
+  <data name="HomeWelcomeTitle.Text" xml:space="preserve">
+    <value>Bienvenido a PostBridge</value>
+  </data>
+  <data name="HomeWelcomeSubtitle.Text" xml:space="preserve">
+    <value>Diseña tickets térmicos y administra impresoras fácilmente.</value>
+  </data>
+  <data name="LocString12.Text" xml:space="preserve">
+    <value>Diseñar Ticket</value>
+  </data>
+  <data name="LocString13.Text" xml:space="preserve">
+    <value>Crea y edita diseños de tickets térmicos visualmente.</value>
+  </data>
+  <data name="LocString14.Text" xml:space="preserve">
+    <value>Administrar Impresoras</value>
+  </data>
+  <data name="LocString15.Text" xml:space="preserve">
+    <value>Ver y gestionar impresoras térmicas conectadas.</value>
+  </data>
+  <data name="LocString16.Text" xml:space="preserve">
+    <value>Estado del Puente</value>
+  </data>
+  <data name="LocString17.Text" xml:space="preserve">
+    <value>Revisar endpoints del servidor y logs de conexión.</value>
+  </data>
+  <data name="LocString18.Text" xml:space="preserve">
+    <value>Orígenes Autorizados</value>
+  </data>
+  <data name="LocString19.Text" xml:space="preserve">
+    <value>Gestiona la configuración CORS y sitios web autorizados.</value>
+  </data>
+  <data name="StatusTitle.Text" xml:space="preserve">
+    <value>Detenido</value>
+  </data>
+  <data name="StatusSubtitle.Text" xml:space="preserve">
+    <value>El endpoint del puente no está en ejecución.</value>
+  </data>
+  <data name="PillEndpoint.Text" xml:space="preserve">
+    <value>http://localhost:8080</value>
+  </data>
+  <data name="PillUptime.Text" xml:space="preserve">
+    <value>caído</value>
+  </data>
+  <data name="PillPrinters.Text" xml:space="preserve">
+    <value>0 impresoras</value>
+  </data>
+  <data name="LocString20.Text" xml:space="preserve">
+    <value>Detalles del Puente y Orígenes</value>
+  </data>
+  <data name="LocString21.Text" xml:space="preserve">
+    <value>Documenta endpoints, ve conexiones y gestiona sitios autorizados.</value>
+  </data>
+  <data name="LocString22.Text" xml:space="preserve">
+    <value>Endpoints</value>
+  </data>
+  <data name="LocString23.Text" xml:space="preserve">
+    <value>GET</value>
+  </data>
+  <data name="LocString24.Text" xml:space="preserve">
+    <value>/printers</value>
+  </data>
+  <data name="LocString25.Text" xml:space="preserve">
+    <value>Listar impresoras disponibles</value>
+  </data>
+  <data name="LocString26.Text" xml:space="preserve">
+    <value>POST</value>
+  </data>
+  <data name="LocString27.Text" xml:space="preserve">
+    <value>/print</value>
+  </data>
+  <data name="LocString28.Text" xml:space="preserve">
+    <value>Enviar un ticket a una impresora</value>
+  </data>
+  <data name="LocString29.Text" xml:space="preserve">
+    <value>Orígenes Autorizados</value>
+  </data>
+  <data name="LocString30.Text" xml:space="preserve">
+    <value>Gestiona la configuración CORS y ve las conexiones activas.</value>
+  </data>
+  <data name="LocString31.Text" xml:space="preserve">
+    <value>Orígenes Autorizados (CORS)</value>
+  </data>
+  <data name="NewOriginTextBox.PlaceholderText" xml:space="preserve">
+    <value>https://example.com</value>
+  </data>
+  <data name="LocString32.Content" xml:space="preserve">
+    <value>Añadir Origen</value>
+  </data>
+  <data name="LocString33.Text" xml:space="preserve">
+    <value>Origen</value>
+  </data>
+  <data name="LocString34.Text" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="LocString35.Text" xml:space="preserve">
+    <value>Tiempo Activo</value>
+  </data>
+  <data name="LocString36.Text" xml:space="preserve">
+    <value>Última Conexión</value>
+  </data>
+  <data name="LocString37.Text" xml:space="preserve">
+    <value>Acción</value>
+  </data>
+  <data name="CORSStatusText.Text" xml:space="preserve">
+    <value>Actualmente permitiendo todos los orígenes (*)</value>
+  </data>
+  <data name="LocString38.Text" xml:space="preserve">
+    <value>Impresoras</value>
+  </data>
+  <data name="LocString39.Text" xml:space="preserve">
+    <value>Impresoras térmicas detectadas en esta computadora.</value>
+  </data>
+  <data name="LocString40.Text" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="LocString41.Text" xml:space="preserve">
+    <value>Herramientas</value>
+  </data>
+  <data name="LocString42.Text" xml:space="preserve">
+    <value>Añadir Texto</value>
+  </data>
+  <data name="LocString43.Text" xml:space="preserve">
+    <value>Añadir Código de Barras</value>
+  </data>
+  <data name="LocString44.Text" xml:space="preserve">
+    <value>Añadir Separador</value>
+  </data>
+  <data name="LocString45.Text" xml:space="preserve">
+    <value>Editor de Diseño</value>
+  </data>
+  <data name="LocString46.Text" xml:space="preserve">
+    <value>Modifica el contenido y reordena los bloques.</value>
+  </data>
+  <data name="LocString47.Content" xml:space="preserve">
+    <value>Izquierda</value>
+  </data>
+  <data name="LocString48.Content" xml:space="preserve">
+    <value>Centro</value>
+  </data>
+  <data name="LocString49.Content" xml:space="preserve">
+    <value>Derecha</value>
+  </data>
+  <data name="LocString50.Content" xml:space="preserve">
+    <value>Pequeño</value>
+  </data>
+  <data name="LocString51.Content" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="LocString52.Content" xml:space="preserve">
+    <value>Grande</value>
+  </data>
+  <data name="LocString53.Content" xml:space="preserve">
+    <value>Extra Grande</value>
+  </data>
+  <data name="LocString54.Text" xml:space="preserve">
+    <value>Vista Previa en Vivo</value>
+  </data>
+  <data name="LocString55.Text" xml:space="preserve">
+    <value>Configuración</value>
+  </data>
+  <data name="LocString56.Text" xml:space="preserve">
+    <value>Personalización</value>
+  </data>
+  <data name="LocString57.Text" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="LocString58.Text" xml:space="preserve">
+    <value>Selecciona el tema de la aplicación.</value>
+  </data>
+  <data name="LocString59.Content" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="LocString60.Content" xml:space="preserve">
+    <value>Oscuro</value>
+  </data>
+  <data name="LocString61.Content" xml:space="preserve">
+    <value>Predeterminado del sistema</value>
+  </data>
+  <data name="LocString62.Text" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="LocString63.Text" xml:space="preserve">
+    <value>Selecciona tu idioma preferido.</value>
+  </data>
+  <data name="LocString64.Content" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="LocString65.Content" xml:space="preserve">
+    <value>Español</value>
+  </data>
+  <data name="LocString66.Text" xml:space="preserve">
+    <value>Material Mica</value>
+  </data>
+  <data name="LocString67.Text" xml:space="preserve">
+    <value>Habilitar efecto de fondo translúcido.</value>
+  </data>
+  <data name="LocString68.Text" xml:space="preserve">
+    <value>Sistema</value>
+  </data>
+  <data name="LocString69.Text" xml:space="preserve">
+    <value>Ejecutar al Iniciar</value>
+  </data>
+  <data name="LocString70.Text" xml:space="preserve">
+    <value>Iniciar PostBridge automáticamente cuando Windows arranque.</value>
+  </data>
+  <data name="LocString72.Content" xml:space="preserve">
+    <value>Nueva</value>
+  </data>
+  <data name="LocString73.Content" xml:space="preserve">
+    <value>Renombrar</value>
+  </data>
+  <data name="LocString74.Content" xml:space="preserve">
+    <value>Duplicar</value>
+  </data>
+  <data name="LocString75.Content" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="LocString76.Text" xml:space="preserve">
+    <value>Tamaño del papel</value>
+  </data>
+  <data name="LocString77.Text" xml:space="preserve">
+    <value>Añadir QR</value>
+  </data>
+  <data name="LocString78.Text" xml:space="preserve">
+    <value>Añadir Logo</value>
+  </data>
+  <data name="LocString79.Text" xml:space="preserve">
+    <value>Plantilla</value>
+  </data>
+  <data name="LocString80.Text" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="LocString81.Text" xml:space="preserve">
+    <value>Logo del QR</value>
+  </data>
+  <data name="LocString82.Text" xml:space="preserve">
+    <value>Elegir imagen</value>
+  </data>
+  <data name="LocString83.Text" xml:space="preserve">
+    <value>Tamaño</value>
+  </data>
+  <data name="LocString84.Text" xml:space="preserve">
+    <value>Obtener info de una impresora</value>
+  </data>
+  <data name="LocString85.Text" xml:space="preserve">
+    <value>Verificar / conectar a una impresora</value>
+  </data>
+  <data name="LocString86.Text" xml:space="preserve">
+    <value>Listar plantillas de tickets</value>
+  </data>
+  <data name="LocString87.Text" xml:space="preserve">
+    <value>Obtener una plantilla (o 'active')</value>
+  </data>
+  <data name="LocString88.Text" xml:space="preserve">
+    <value>Vista previa HTML de un ticket</value>
+  </data>
+  <data name="LocString89.Text" xml:space="preserve">
+    <value>Tema, idioma y efectos de ventana</value>
+  </data>
+  <data name="LocString90.Text" xml:space="preserve">
+    <value>Inicio e integración con el sistema</value>
+  </data>
+  <data name="TrayPrintersHeader.Text" xml:space="preserve"><value>Impresoras conectadas</value></data>
+  <data name="TrayViewPrinters.Text" xml:space="preserve"><value>Ver impresoras</value></data>
+  <data name="TrayOptions.Text" xml:space="preserve"><value>Opciones</value></data>
+  <data name="TrayConnectedOne" xml:space="preserve"><value>{0} impresora conectada</value></data>
+  <data name="TrayConnectedMany" xml:space="preserve"><value>{0} impresoras conectadas</value></data>
+  <data name="TrayNoPrinters" xml:space="preserve"><value>Sin impresoras conectadas</value></data>
+  <data name="TrayOpenManage" xml:space="preserve"><value>Ver / gestionar</value></data>
+  <data name="TrayTestPrint" xml:space="preserve"><value>Imprimir prueba</value></data>
+  <data name="TestPrintSent" xml:space="preserve"><value>Prueba enviada a {0}</value></data>
+  <data name="TestPrintFailed" xml:space="preserve"><value>Fallo al imprimir en {0}: {1}</value></data>
+  <data name="TestTicketTitle" xml:space="preserve"><value>Ticket de prueba</value></data>
+  <data name="TestTicketBody" xml:space="preserve"><value>Si puede leer esto, su impresora funciona.</value></data>
+  <data name="TrayHintMessage" xml:space="preserve">
+    <value>PostBridge sigue ejecutándose en la bandeja del sistema.</value>
+  </data>
+  <data name="TrayServerStarted" xml:space="preserve">
+    <value>Servidor del puente iniciado</value>
+  </data>
+  <data name="TrayServerStopped" xml:space="preserve">
+    <value>Servidor del puente detenido</value>
+  </data>
+  <data name="RestartTitle" xml:space="preserve">
+    <value>Reinicio requerido</value>
+  </data>
+  <data name="RestartMessage" xml:space="preserve">
+    <value>El cambio de idioma necesita reiniciar para aplicarse por completo. ¿Reiniciar ahora?</value>
+  </data>
+  <data name="RestartNow" xml:space="preserve">
+    <value>Reiniciar ahora</value>
+  </data>
+  <data name="RestartLater" xml:space="preserve">
+    <value>Más tarde</value>
+  </data>
+  <data name="RenameTitle" xml:space="preserve">
+    <value>Renombrar plantilla</value>
+  </data>
+  <data name="RenamePlaceholder" xml:space="preserve">
+    <value>Nombre de la plantilla</value>
+  </data>
+  <data name="CommonSave" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="CommonCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="CommonDelete" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="DeleteTemplateTitle" xml:space="preserve">
+    <value>¿Eliminar plantilla?</value>
+  </data>
+  <data name="DeleteTemplateMessage" xml:space="preserve">
+    <value>Esta acción no se puede deshacer.</value>
+  </data>
+  <data name="NewTemplateName" xml:space="preserve">
+    <value>Nuevo ticket</value>
+  </data>
+  <data name="CopySuffix" xml:space="preserve">
+    <value> (copia)</value>
+  </data>
+  <data name="CommonOk" xml:space="preserve">
+    <value>Aceptar</value>
+  </data>
+  <data name="StartupBlockedTitle" xml:space="preserve">
+    <value>Inicio automático desactivado</value>
+  </data>
+  <data name="StartupBlockedMessage" xml:space="preserve">
+    <value>Windows bloqueó el inicio automático de PostBridge. Actívalo en Configuración &gt; Aplicaciones &gt; Inicio (o en la pestaña Inicio del Administrador de tareas).</value>
+  </data>
+  <data name="ApiResponse.Text" xml:space="preserve"><value>Respuesta</value></data>
+  <data name="ApiBody.Text" xml:space="preserve"><value>Cuerpo (JSON)</value></data>
+  <data name="ApiExample.Text" xml:space="preserve"><value>Ejemplo</value></data>
+  <data name="ApiExampleUrlEnc.Text" xml:space="preserve"><value>Ejemplo (el nombre va URL-encoded)</value></data>
+  <data name="ApiExampleActive.Text" xml:space="preserve"><value>Ejemplo (usa 'active', el id o el nombre)</value></data>
+  <data name="ApiExampleBrowser.Text" xml:space="preserve"><value>Ejemplo (ábrelo en el navegador)</value></data>
+  <data name="PreviewDesc.Text" xml:space="preserve"><value>Devuelve HTML (text/html) que reproduce el ticket: texto con formato y el QR, código de barras y logo como imágenes embebidas.</value></data>
+  <data name="VarsEndpointDesc.Text" xml:space="preserve"><value>Lista las variables del ticket</value></data>
+  <data name="VarsNote.Text" xml:space="preserve"><value>Define las variables en el Diseñador. Cada una se inserta como {{nombre}} en el diseño y al imprimir se sustituye por el valor recibido (o su valor por defecto).</value></data>
+  <data name="PrintNote.Text" xml:space="preserve"><value>Imprime la plantilla activa. Cada clave de 'variables' reemplaza su marcador {{clave}} en el diseño; las variables definidas que no envíes usan su valor por defecto. Consulta GET /tickets/{id}/variables para ver las disponibles.</value></data>
+  <data name="NavRequests.Content" xml:space="preserve"><value>Peticiones</value></data>
+  <data name="ReqPageTitle.Text" xml:space="preserve"><value>Peticiones en vivo</value></data>
+  <data name="ReqPageSubtitle.Text" xml:space="preserve"><value>Registro de las solicitudes HTTP entrantes al puente en tiempo real.</value></data>
+  <data name="TrayStatusItem.Text" xml:space="preserve"><value>Estado del bridge</value></data>
+  <data name="ServerToggle.OffContent" xml:space="preserve"><value>Detenido</value></data>
+  <data name="ServerToggle.OnContent" xml:space="preserve"><value>En marcha</value></data>
+  <data name="OnOffToggle.OffContent" xml:space="preserve"><value>Off</value></data>
+  <data name="OnOffToggle.OnContent" xml:space="preserve"><value>On</value></data>
+  <data name="SecTitle.Text" xml:space="preserve"><value>Seguridad</value></data>
+  <data name="SecSubtitle.Text" xml:space="preserve"><value>Controla el acceso al puente mediante tokens de conexión.</value></data>
+  <data name="TokenToggleLabel.Text" xml:space="preserve"><value>Exigir token de conexión</value></data>
+  <data name="TokenToggleHint.Text" xml:space="preserve"><value>Cuando está activo, cada petición debe incluir un token válido en el encabezado X-Bridge-Token.</value></data>
+  <data name="ApiKeyTitle.Text" xml:space="preserve"><value>Clave API</value></data>
+  <data name="GenerateBtn.Text" xml:space="preserve"><value>Generar</value></data>
+  <data name="DesignerAddArrayTable.Text" xml:space="preserve"><value>Tabla dinámica</value></data>
+  <data name="ConfigureTableBtn.Text" xml:space="preserve"><value>Configurar tabla</value></data>
+  <data name="ColTextPlaceholder.PlaceholderText" xml:space="preserve"><value>texto / {{variable}}</value></data>
+  <data name="TtRemoveOrigin.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Quitar origen</value></data>
+  <data name="TtInsertDesign.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Insertar en el diseño</value></data>
+  <data name="TtEdit.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Editar</value></data>
+  <data name="TtDelete.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="TtBold.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Negrita</value></data>
+  <data name="TtFontFamily.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Tipo de letra</value></data>
+  <data name="TtFontFamilyLabel.Text" xml:space="preserve"><value>Tipo de letra</value></data>
+  <data name="TtQrColor.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Color del QR</value></data>
+  <data name="TtInsertVariable.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Insertar variable</value></data>
+  <data name="TtRemoveColumn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Quitar columna</value></data>
+  <data name="TtMoveUp.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Subir</value></data>
+  <data name="TtMoveDown.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Bajar</value></data>
+  <data name="TtRetry.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="TtCancel.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="TtViewKey.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Ver clave</value></data>
+  <data name="TtCopyKey.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Copiar clave</value></data>
+  <data name="TrayBridgeActive" xml:space="preserve"><value>Bridge activo · http://localhost:{0}</value></data>
+  <data name="TrayBridgeStopped" xml:space="preserve"><value>Bridge detenido</value></data>
+  <data name="StatusStartingTitle" xml:space="preserve"><value>Iniciando...</value></data>
+  <data name="StatusStartingSub" xml:space="preserve"><value>El punto de conexión del puente se está iniciando.</value></data>
+  <data name="StatusConnectedTitle" xml:space="preserve"><value>Conectado</value></data>
+  <data name="StatusConnectedNet" xml:space="preserve"><value>En red: http://{0}:{1}/ - accesible desde otros equipos de la LAN.</value></data>
+  <data name="StatusConnectedLocal" xml:space="preserve"><value>Local: http://localhost:{0}/ - solo este equipo. CORS habilitado.</value></data>
+  <data name="StatusErrorTitle" xml:space="preserve"><value>Error</value></data>
+  <data name="StatusStoppedTitle" xml:space="preserve"><value>Detenido</value></data>
+  <data name="StatusStoppedSub" xml:space="preserve"><value>El punto de conexión del puente no está en ejecución.</value></data>
+  <data name="StatusEnumErr" xml:space="preserve"><value>No se pudieron enumerar las impresoras: {0}</value></data>
+  <data name="PillUptimeDown" xml:space="preserve"><value>inactivo</value></data>
+  <data name="PillUptimeHm" xml:space="preserve"><value>activo {0}h {1}m</value></data>
+  <data name="PillUptimeMs" xml:space="preserve"><value>activo {0}m {1}s</value></data>
+  <data name="PillPrintersOne" xml:space="preserve"><value>1 impresora</value></data>
+  <data name="PillPrintersMany" xml:space="preserve"><value>{0} impresoras</value></data>
+  <data name="GenClientLabelHeader" xml:space="preserve"><value>Etiqueta del cliente</value></data>
+  <data name="GenClientLabelPh" xml:space="preserve"><value>Sistema POS Principal</value></data>
+  <data name="GenTokenDialogTitle" xml:space="preserve"><value>Generar token de conexión</value></data>
+  <data name="GenerateAction" xml:space="preserve"><value>Generar</value></data>
+  <data name="GenClientDefault" xml:space="preserve"><value>Cliente {0}</value></data>
+  <data name="TokGenTitle" xml:space="preserve"><value>Token generado</value></data>
+  <data name="TokGenBody" xml:space="preserve"><value>Copia este token ahora. No se mostrará completo nuevamente.</value></data>
+  <data name="TokGenCopyClose" xml:space="preserve"><value>Copiar y cerrar</value></data>
+  <data name="TokenCopiedMsg" xml:space="preserve"><value>Token copiado: {0}</value></data>
+  <data name="ViewKeyBody" xml:space="preserve"><value>Esta es la clave que los clientes usan para conectarse.</value></data>
+  <data name="ApiKeyTitlePlain" xml:space="preserve"><value>Clave API</value></data>
+  <data name="CommonClose" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="CommonCopy" xml:space="preserve"><value>Copiar</value></data>
+  <data name="CommonContinue" xml:space="preserve"><value>Continuar</value></data>
+  <data name="CommonRemove" xml:space="preserve"><value>Quitar</value></data>
+  <data name="CommonGotIt" xml:space="preserve"><value>Entendido</value></data>
+  <data name="CommonYes" xml:space="preserve"><value>sí</value></data>
+  <data name="CommonNo" xml:space="preserve"><value>no</value></data>
+  <data name="ErrorPrefix" xml:space="preserve"><value>Error: {0}</value></data>
+  <data name="AutoConfigReco" xml:space="preserve"><value>Configuración recomendada ({0}, confianza {1}%):
+• Ancho de papel: {2} mm  ·  {3} puntos/línea @ {4} dpi
+• Corte automático: {5}  ·  Cajón portamonedas: {6}
+• Codepage: {7}  ·  Densidad: {8}%  ·  Velocidad: {9}%</value></data>
+  <data name="WebUsbConfirmTitle" xml:space="preserve"><value>Instalar driver WebUSB</value></data>
+  <data name="WebUsbConfirmMsg" xml:space="preserve"><value>Se instalará WinUSB en «{0}». La impresora dejará de estar disponible para la impresión normal de Windows hasta que restaures el driver nativo. Se pedirán permisos de administrador.
+
+¿Continuar?</value></data>
+  <data name="WebUsbOkTitle" xml:space="preserve"><value>WebUSB instalado</value></data>
+  <data name="WebUsbFailTitle" xml:space="preserve"><value>No se pudo instalar</value></data>
+  <data name="RestoreConfirmTitle" xml:space="preserve"><value>Restaurar driver nativo</value></data>
+  <data name="RestoreConfirmMsg" xml:space="preserve"><value>Se quitará WinUSB de «{0}» y volverá a usar su driver de Windows. Se pedirán permisos de administrador.
+
+¿Continuar?</value></data>
+  <data name="RestoreOkTitle" xml:space="preserve"><value>Driver restaurado</value></data>
+  <data name="RestoreFailTitle" xml:space="preserve"><value>No se pudo restaurar</value></data>
+  <data name="QueueMsgTitle" xml:space="preserve"><value>Cola de impresión</value></data>
+  <data name="QueueNoPrinterMsg" xml:space="preserve"><value>Selecciona una impresora primero.</value></data>
+  <data name="QueueEmptyMsg" xml:space="preserve"><value>El ticket activo no tiene elementos. Añade contenido en el Diseñador.</value></data>
+  <data name="QueueSourceManual" xml:space="preserve"><value>Manual</value></data>
+  <data name="CorsAllowingN" xml:space="preserve"><value>Actualmente se permiten {0} orígenes.</value></data>
+  <data name="CorsAllowingAll" xml:space="preserve"><value>Actualmente se permiten todos los orígenes (*)</value></data>
+  <data name="VarTypeHeader" xml:space="preserve"><value>Tipo de dato</value></data>
+  <data name="VarTypeText" xml:space="preserve"><value>Texto</value></data>
+  <data name="VarTypeNumber" xml:space="preserve"><value>Número</value></data>
+  <data name="VarTypeArray" xml:space="preserve"><value>Array</value></data>
+  <data name="VarTypeImage" xml:space="preserve"><value>Imagen</value></data>
+  <data name="VarNumFormatHeader" xml:space="preserve"><value>Formato numérico (ej: N2, C2)</value></data>
+  <data name="FieldNamePh" xml:space="preserve"><value>nombre</value></data>
+  <data name="FieldNameHeader" xml:space="preserve"><value>Propiedad</value></data>
+  <data name="FieldTypeHeader" xml:space="preserve"><value>Tipo</value></data>
+  <data name="FieldAddBtn" xml:space="preserve"><value>Agregar campo</value></data>
+  <data name="ArrayStructTitle" xml:space="preserve"><value>Estructura de cada objeto del array</value></data>
+  <data name="ArrayStructHint" xml:space="preserve"><value>Define las propiedades que traerá cada objeto. El mapeo a columnas se hace en el elemento 'Tabla dinámica'.</value></data>
+  <data name="ArrayJsonTitle" xml:space="preserve"><value>Ejemplo de JSON a enviar</value></data>
+  <data name="ImageHint" xml:space="preserve"><value>Envía la imagen como Base64 (data:image/png;base64,...) o URL en el request.</value></data>
+  <data name="ArrayTableTitle" xml:space="preserve"><value>Tabla dinámica</value></data>
+  <data name="ArrayWarnMsg" xml:space="preserve"><value>Primero crea una variable de tipo Array y define su estructura.</value></data>
+  <data name="ArrayComboHeader" xml:space="preserve"><value>Array a usar</value></data>
+  <data name="HeaderToggleHeader" xml:space="preserve"><value>Mostrar fila de encabezados</value></data>
+  <data name="ColHeaderLabel" xml:space="preserve"><value>Encabezado</value></data>
+  <data name="AlignHeader" xml:space="preserve"><value>Alineación</value></data>
+  <data name="WidthHeader" xml:space="preserve"><value>Ancho</value></data>
+  <data name="FormatHeader" xml:space="preserve"><value>Formato</value></data>
+  <data name="ColFontSizeHeader" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="ColBoldLabel" xml:space="preserve"><value>N</value></data>
+  <data name="ColItalicLabel" xml:space="preserve"><value>I</value></data>
+  <data name="ColAddBtn" xml:space="preserve"><value>Agregar columna</value></data>
+  <data name="ColsTitle" xml:space="preserve"><value>Columnas</value></data>
+  <data name="ArrayCfgTitle" xml:space="preserve"><value>Configurar tabla dinámica</value></data>
+  <data name="DesignerVarsAddBtn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Agregar variable</value></data>
+  <data name="QueueClearBtn.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Vaciar cola</value></data>
+</root>

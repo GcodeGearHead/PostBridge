@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application
+    x:Class="PostBridge.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:PostBridge">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Soft, modern hero gradients + text colors, distinct per theme. -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <LinearGradientBrush x:Key="HeroGradientBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#EEF1FF" Offset="0.0" />
+                        <GradientStop Color="#E5E9FF" Offset="0.45" />
+                        <GradientStop Color="#F3ECFF" Offset="1.0" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="HeroEyebrowBrush" Color="#6D5BD0" />
+                    <SolidColorBrush x:Key="HeroTitleBrush" Color="#1B1B3A" />
+                    <SolidColorBrush x:Key="HeroSubtitleBrush" Color="#52607A" />
+                    <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#F7F8FC" Offset="0.0" />
+                        <GradientStop Color="#EEF0F8" Offset="1.0" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="HeroCardBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="HeroCardStrokeBrush" Color="#E3E6F0" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <LinearGradientBrush x:Key="HeroGradientBrush" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#241B4D" Offset="0.0" />
+                        <GradientStop Color="#1B2A57" Offset="0.5" />
+                        <GradientStop Color="#0E1726" Offset="1.0" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="HeroEyebrowBrush" Color="#AAB8E8" />
+                    <SolidColorBrush x:Key="HeroTitleBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="HeroSubtitleBrush" Color="#C7CEDE" />
+                    <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#0F1422" Offset="0.0" />
+                        <GradientStop Color="#0B0F19" Offset="1.0" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="HeroCardBrush" Color="#252C3D" />
+                    <SolidColorBrush x:Key="HeroCardStrokeBrush" Color="#3A435A" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <local:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+            <local:QueueStatusTextConverter x:Key="QueueStatusText"/>
+
+            <FontFamily x:Key="SymbolIconFontFamily">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+            <Style TargetType="FontIcon">
+                <Setter Property="FontFamily"
+                        Value="{StaticResource SymbolIconFontFamily}"/>
+            </Style>
+
+            <!-- Brand accent now follows the Windows system accent color. -->
+            <Color x:Key="BrandAccentColor">#9D8DF1</Color>
+            <SolidColorBrush x:Key="BrandAccentBrush"
+                    Color="{ThemeResource SystemAccentColor}"/>
+
+            <SolidColorBrush x:Key="StatusOnlineBrush"
+                    Color="#3FB950"/>
+            <SolidColorBrush x:Key="StatusWarningBrush"
+                    Color="#E3B341"/>
+            <SolidColorBrush x:Key="StatusOfflineBrush"
+                    Color="#F85149"/>
+            <SolidColorBrush x:Key="StatusMutedBrush"
+                    Color="#6E7681"/>
+
+            <Style x:Key="CardStyle"
+                    TargetType="Border">
+                <Setter Property="Background"
+                        Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+                <Setter Property="BorderBrush"
+                        Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
+                <Setter Property="BorderThickness"
+                        Value="1"/>
+                <Setter Property="CornerRadius"
+                        Value="10"/>
+                <Setter Property="Padding"
+                        Value="20"/>
+            </Style>
+
+            <Style x:Key="InsetCardStyle"
+                    TargetType="Border"
+                    BasedOn="{StaticResource CardStyle}">
+                <Setter Property="Background"
+                        Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}"/>
+                <Setter Property="CornerRadius"
+                        Value="8"/>
+            </Style>
+
+            <Style x:Key="PillStyle"
+                    TargetType="Border">
+                <Setter Property="Background"
+                        Value="{ThemeResource ControlFillColorSecondaryBrush}"/>
+                <Setter Property="BorderBrush"
+                        Value="{ThemeResource ControlStrokeColorDefaultBrush}"/>
+                <Setter Property="BorderThickness"
+                        Value="1"/>
+                <Setter Property="CornerRadius"
+                        Value="6"/>
+                <Setter Property="Padding"
+                        Value="9,3"/>
+                <Setter Property="VerticalAlignment"
+                        Value="Center"/>
+            </Style>
+
+            <Style x:Key="SectionTitleStyle"
+                    TargetType="TextBlock">
+                <Setter Property="FontSize"
+                        Value="16"/>
+                <Setter Property="FontWeight"
+                        Value="SemiBold"/>
+            </Style>
+
+            <Style x:Key="CaptionMutedStyle"
+                    TargetType="TextBlock">
+                <Setter Property="FontSize"
+                        Value="12"/>
+                <Setter Property="Foreground"
+                        Value="{ThemeResource TextFillColorSecondaryBrush}"/>
+                <Setter Property="TextWrapping"
+                        Value="Wrap"/>
+            </Style>
+
+            <!-- Home pillar cards -->
+            <Style x:Key="PillarCardStyle"
+                    TargetType="Button">
+                <Setter Property="VerticalAlignment" Value="Stretch"/>
+                <Setter Property="Width" Value="240"/>
+                <Setter Property="MinHeight" Value="168"/>
+                <Setter Property="Padding" Value="24"/>
+                <Setter Property="Background" Value="{ThemeResource HeroCardBrush}"/>
+                <Setter Property="BorderBrush" Value="{ThemeResource HeroCardStrokeBrush}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="14"/>
+                <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                <Setter Property="VerticalContentAlignment" Value="Top"/>
+            </Style>
+
+            <Style x:Key="PillarIconStyle"
+                    TargetType="Border">
+                <Setter Property="Width" Value="52"/>
+                <Setter Property="Height" Value="52"/>
+                <Setter Property="CornerRadius" Value="14"/>
+                <Setter Property="HorizontalAlignment" Value="Left"/>
+            </Style>
+
+            <!-- Home action tiles (simple, uniform, accent-tinted) -->
+            <Style x:Key="HomeTileStyle"
+                    TargetType="Button">
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="VerticalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="MinHeight" Value="92"/>
+                <Setter Property="Padding" Value="18"/>
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="12"/>
+            </Style>
+
+            <Style x:Key="HomeTileIconStyle"
+                    TargetType="Border">
+                <Setter Property="Width" Value="44"/>
+                <Setter Property="Height" Value="44"/>
+                <Setter Property="CornerRadius" Value="12"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}"/>
+            </Style>
+
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

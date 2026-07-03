@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\PostBridge.Application\PostBridge.Application.csproj" />
+    <ProjectReference Include="..\PostBridge.Domain\PostBridge.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.8.0" />
+    <PackageReference Include="System.Drawing.Common" Version="8.0.8" />
+    <!--
+      Use the platform-neutral ZXing.Net core (renders raw pixel data). The
+      previous ZXing.Net.Bindings.Windows.Compatibility pulled in WPF's
+      WindowsBase 7.0.0.0, conflicting with the net8.0 WindowsBase facade.
+    -->
+    <PackageReference Include="ZXing.Net" Version="0.16.9" />
+    <!-- Provides legacy OEM code pages (CP437/CP850/CP858…) used by ESC/POS text. -->
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
+    <!-- Serial (COM) printer transport. -->
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+    <!-- Local SQLite log of printed tickets and bridge requests. -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.8" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <Platforms>x86;x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+</Project>
