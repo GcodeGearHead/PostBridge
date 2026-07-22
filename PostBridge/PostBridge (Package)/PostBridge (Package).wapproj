@@ -42,7 +42,9 @@
     <AssetTargetFallback>net8.0-windows$(TargetPlatformVersion);$(AssetTargetFallback)</AssetTargetFallback>
     <NoWarn>$(NoWarn);NU1701</NoWarn>
     <DefaultLanguage>en-US</DefaultLanguage>
-    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <AppxPackageSigningEnabled>true</AppxPackageSigningEnabled>
+    <PackageCertificateKeyFile>..\..\build\PostBridge_TemporaryKey.pfx</PackageCertificateKeyFile>
+    <PackageCertificateThumbprint>3AEF85D82004E021EAB73CF34EC9273303AC7C12</PackageCertificateThumbprint>
     <EntryPointProjectUniqueName>..\PostBridge\PostBridge.csproj</EntryPointProjectUniqueName>
   </PropertyGroup>
   <ItemGroup>

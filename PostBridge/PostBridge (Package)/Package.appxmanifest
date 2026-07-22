@@ -11,14 +11,14 @@
   IgnorableNamespaces="uap uap5 desktop rescap systemai">
 
   <Identity
-    Name="7bbded24-9a5d-4069-a7a8-06021702d11e"
-    Publisher="CN=jeffercbs"
-    Version="1.0.2.0" />
+    Name="jeffercbs.PostBridge"
+    Publisher="CN=9FA195EC-AFA8-4B5F-B77C-2880AFAB75C1"
+    Version="1.0.3.0" />
 
   <mp:PhoneIdentity PhoneProductId="7bbded24-9a5d-4069-a7a8-06021702d11e" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
   <Properties>
-    <DisplayName>PostBridge (Package)</DisplayName>
+    <DisplayName>PostBridge</DisplayName>
     <PublisherDisplayName>jeffercbs</PublisherDisplayName>
     <Logo>Images\StoreLogo.png</Logo>
   </Properties>
@@ -37,8 +37,8 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="PostBridge (Package)"
-        Description="PostBridge (Package)"
+        DisplayName="PostBridge"
+        Description="PostBridge"
         BackgroundColor="transparent"
         Square150x150Logo="Images\Square150x150Logo.png"
         Square44x44Logo="Images\Square44x44Logo.png">

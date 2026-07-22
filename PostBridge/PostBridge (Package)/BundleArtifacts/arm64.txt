@@ -1,0 +1,2 @@
+MainPackage=C:\Users\jeffercbs\source\repos\PostBridge\PostBridge\PostBridge (Package)\bin\arm64\Release\PostBridge (Package)_1.0.3.0_arm64.msix
+SymbolPackage=C:\Users\jeffercbs\source\repos\PostBridge\PostBridge\PostBridge (Package)\obj\arm64\Release\Symbols\PostBridge (Package)_1.0.3.0_arm64.appxsym
