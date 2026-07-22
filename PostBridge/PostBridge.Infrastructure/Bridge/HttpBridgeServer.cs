@@ -32,10 +32,8 @@ public class HttpBridgeServer : IPrintBridgeServer
     private DateTime _startedAt;
     private static readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromSeconds(5) };
 
-    /// <summary>Raised after each request is handled, for the UI's live request log.</summary>
     public event EventHandler<RequestLogEntry>? RequestLogged;
 
-    /// <summary>Raised when token usage statistics change (usage recorded, token created/revoked/regenerated).</summary>
     public event EventHandler? TokenUsageUpdated;
 
     private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
@@ -55,7 +53,6 @@ public class HttpBridgeServer : IPrintBridgeServer
     private string TemplatesFilePath =>
         Path.Combine(Path.GetDirectoryName(_templateFilePath) ?? string.Empty, "ticket_templates.json");
 
-    /// <summary>Pushes updated application settings (tokens, flags) to the running bridge.</summary>
     public void UpdateSettings(AppSettings settings) => _settings = settings;
 
     public Task StartAsync(int port, string templateFilePath, bool exposeOnNetwork = false,
@@ -118,17 +115,21 @@ public class HttpBridgeServer : IPrintBridgeServer
     {
         var request = context.Request;
         var response = context.Response;
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
-        // Capture request details up front: once a handler calls response.Close()
-        // the underlying HttpListenerRequest is disposed and properties such as
-        // RemoteEndPoint throw ObjectDisposedException. Reading them here keeps the
-        // request log working regardless of when the response is closed.
         var captured = new CapturedRequest(
             request.HttpMethod,
             request.Url?.AbsolutePath ?? "/",
             request.RemoteEndPoint?.Address?.ToString() ?? string.Empty,
             request.Headers["Origin"] ?? string.Empty,
-            request.Headers["X-Bridge-Token"]);
+            request.Headers["X-Bridge-Token"],
+            request.Url?.Query?.TrimStart('?') ?? string.Empty,
+            request.ContentType ?? string.Empty,
+            FormatHeaders(request.Headers));
+
+        var buffer = new RequestBuffer();
+        _buffer.Value = buffer;
+        try { buffer.RequestBody = Truncate(await BufferBodyAsync(request)); } catch { }
 
         try
         {
@@ -153,23 +154,19 @@ public class HttpBridgeServer : IPrintBridgeServer
                 return;
             }
 
-            // --- Public endpoints (no auth required) ---
 
-            // GET /health
             if (segments.Length == 1 && segments[0] == "health" && method == "GET")
             {
                 await HandleHealth(response);
                 return;
             }
 
-            // GET /tokens/{id}/validate
             if (segments.Length == 3 && segments[0] == "tokens" && segments[2] == "validate" && method == "GET")
             {
                 await HandleValidateToken(request, response, segments[1]);
                 return;
             }
 
-            // --- Auth check: everything past public endpoints requires authorization ---
             if (!IsAuthorized(request))
             {
                 response.StatusCode = (int)HttpStatusCode.Unauthorized;
@@ -205,7 +202,6 @@ public class HttpBridgeServer : IPrintBridgeServer
                 return;
             }
 
-            // --- Token management endpoints (require auth) ---
 
             if (segments.Length >= 1 && segments[0] == "clients")
             {
@@ -224,16 +220,54 @@ public class HttpBridgeServer : IPrintBridgeServer
         }
         catch (Exception ex)
         {
+            buffer.Error = ex.Message;
             response.StatusCode = (int)HttpStatusCode.InternalServerError;
             await WriteJsonAsync(response, new { error = ex.Message });
         }
         finally
         {
-            RaiseRequestLog(captured, response);
+            stopwatch.Stop();
+            RaiseRequestLog(captured, response, buffer, stopwatch.ElapsedMilliseconds);
         }
     }
 
-    // --- Health ---
+    private sealed class RequestBuffer
+    {
+        public string RequestBody = string.Empty;
+        public string ResponseBody = string.Empty;
+        public string Error = string.Empty;
+    }
+
+    private static readonly AsyncLocal<RequestBuffer?> _buffer = new();
+
+    private static async Task<string> BufferBodyAsync(HttpListenerRequest request)
+    {
+        if (!request.HasEntityBody) return string.Empty;
+        using var reader = new StreamReader(request.InputStream, request.ContentEncoding ?? Encoding.UTF8);
+        return await reader.ReadToEndAsync();
+    }
+
+    private static string Truncate(string value)
+    {
+        const int max = 8192;
+        if (string.IsNullOrEmpty(value) || value.Length <= max) return value ?? string.Empty;
+        return value.Substring(0, max) + "\n… (truncated)";
+    }
+
+    private static string FormatHeaders(System.Collections.Specialized.NameValueCollection headers)
+    {
+        var sb = new StringBuilder();
+        foreach (string? key in headers.AllKeys)
+        {
+            if (string.IsNullOrEmpty(key)) continue;
+            string value = string.Equals(key, "X-Bridge-Token", StringComparison.OrdinalIgnoreCase)
+                ? "***"
+                : headers[key] ?? string.Empty;
+            sb.Append(key).Append(": ").Append(value).Append('\n');
+        }
+        return sb.ToString().TrimEnd('\n');
+    }
+
 
     private async Task HandleHealth(HttpListenerResponse response)
     {
@@ -252,7 +286,6 @@ public class HttpBridgeServer : IPrintBridgeServer
         });
     }
 
-    // --- Token validation (public, no auth) ---
 
     private async Task HandleValidateToken(HttpListenerRequest request, HttpListenerResponse response, string tokenId)
     {
@@ -276,7 +309,6 @@ public class HttpBridgeServer : IPrintBridgeServer
         await WriteJsonAsync(response, new { valid = true, label = match.Label, requestCount = match.RequestCount });
     }
 
-    // --- Client / token management (requires auth) ---
 
     private async Task HandleListClients(HttpListenerResponse response)
     {
@@ -297,8 +329,7 @@ public class HttpBridgeServer : IPrintBridgeServer
 
     private async Task HandleCreateToken(HttpListenerRequest request, HttpListenerResponse response)
     {
-        using var reader = new StreamReader(request.InputStream, request.ContentEncoding ?? Encoding.UTF8);
-        var body = await reader.ReadToEndAsync();
+        var body = _buffer.Value?.RequestBody ?? string.Empty;
 
         string? label = null;
         try
@@ -372,7 +403,6 @@ public class HttpBridgeServer : IPrintBridgeServer
         });
     }
 
-    // --- CORS ---
 
     private void ApplyCorsHeaders(HttpListenerRequest request, HttpListenerResponse response)
     {
@@ -386,17 +416,14 @@ public class HttpBridgeServer : IPrintBridgeServer
             response.AppendHeader("Access-Control-Allow-Origin", origin);
             response.AppendHeader("Vary", "Origin");
         }
-        // Otherwise no allow-origin header is sent and the browser blocks the cross-origin call.
 
         response.AppendHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
         response.AppendHeader("Access-Control-Allow-Headers", "Content-Type, X-Bridge-Token");
     }
 
-    // --- Auth ---
 
     private bool IsAuthorized(HttpListenerRequest request)
     {
-        // Token auth check (when enabled, a valid connection token is required).
         if (_settings?.EnableTokenAuth == true)
         {
             var bridgeToken = request.Headers["X-Bridge-Token"];
@@ -415,7 +442,7 @@ public class HttpBridgeServer : IPrintBridgeServer
         return true;
     }
 
-    private void RaiseRequestLog(CapturedRequest captured, HttpListenerResponse response)
+    private void RaiseRequestLog(CapturedRequest captured, HttpListenerResponse response, RequestBuffer buffer, long durationMs)
     {
         try
         {
@@ -439,18 +466,25 @@ public class HttpBridgeServer : IPrintBridgeServer
                 ClientAddress = captured.ClientAddress,
                 Origin = captured.Origin,
                 TokenLabel = tokenLabel,
+                QueryString = captured.QueryString,
+                ContentType = captured.ContentType,
+                RequestHeaders = captured.Headers,
+                RequestBody = buffer.RequestBody,
+                ResponseBody = buffer.ResponseBody,
+                Error = buffer.Error,
+                DurationMs = durationMs,
             };
 
             try { _requestRepo?.Add(entry); } catch { }
 
             RequestLogged?.Invoke(this, entry);
         }
-        catch { /* logging must never take down the request loop */ }
+        catch { }
     }
 
-    /// <summary>Request fields snapshotted before the response is closed (and the request disposed).</summary>
     private readonly record struct CapturedRequest(
-        string Method, string Path, string ClientAddress, string Origin, string? BridgeToken);
+        string Method, string Path, string ClientAddress, string Origin, string? BridgeToken,
+        string QueryString, string ContentType, string Headers);
 
     private static object BuildIndex() => new
     {
@@ -476,7 +510,6 @@ public class HttpBridgeServer : IPrintBridgeServer
         }
     };
 
-    // --- Printers ---
 
     private async Task HandleListPrinters(HttpListenerResponse response)
     {
@@ -499,8 +532,7 @@ public class HttpBridgeServer : IPrintBridgeServer
 
     private async Task HandleConnectPrinter(HttpListenerRequest request, HttpListenerResponse response)
     {
-        using var reader = new StreamReader(request.InputStream, request.ContentEncoding ?? Encoding.UTF8);
-        var body = await reader.ReadToEndAsync();
+        var body = _buffer.Value?.RequestBody ?? string.Empty;
 
         string? printerName = null;
         try { printerName = JsonSerializer.Deserialize<ConnectRequest>(body, JsonOpts)?.PrinterName; }
@@ -525,7 +557,6 @@ public class HttpBridgeServer : IPrintBridgeServer
         await WriteJsonAsync(response, new { connected = true, printer = match });
     }
 
-    // --- Tickets ---
 
     private async Task HandleListTickets(HttpListenerResponse response)
     {
@@ -592,7 +623,6 @@ public class HttpBridgeServer : IPrintBridgeServer
         });
     }
 
-    // --- Print ---
 
     private async Task HandlePrint(HttpListenerRequest request, HttpListenerResponse response)
     {
@@ -641,10 +671,8 @@ public class HttpBridgeServer : IPrintBridgeServer
 
     private async Task<PrintJob?> BuildPrintJobAsync(HttpListenerRequest request)
     {
-        using var reader = new StreamReader(request.InputStream, request.ContentEncoding ?? Encoding.UTF8);
-        var body = await reader.ReadToEndAsync();
+        var body = _buffer.Value?.RequestBody ?? string.Empty;
 
-        // Parse with JsonDocument to handle both legacy Dict<string,string> and new Dict<string,JsonElement>
         PrintJob? jobRequest = null;
         try
         {
@@ -697,7 +725,6 @@ public class HttpBridgeServer : IPrintBridgeServer
         }
         catch
         {
-            // Fall back to simple deserialization
             try { jobRequest = JsonSerializer.Deserialize<PrintJob>(body, JsonOpts); }
             catch { }
         }
@@ -725,7 +752,6 @@ public class HttpBridgeServer : IPrintBridgeServer
                 elements = JsonSerializer.Deserialize<List<TicketElement>>(templateJson, JsonOpts) ?? new();
             }
 
-            // Resolve image variables to temp files
             foreach (var varDef in definedVars.Where(v => v.Type == VariableType.Image))
             {
                 if (jobRequest.Variables.TryGetValue(varDef.Name, out var imgElem) && imgElem.ValueKind == JsonValueKind.String)
@@ -751,7 +777,6 @@ public class HttpBridgeServer : IPrintBridgeServer
         return jobRequest;
     }
 
-    // --- ESC/POS ---
 
     private async Task HandleTicketEscPos(HttpListenerRequest request, HttpListenerResponse response, string id)
     {
@@ -766,8 +791,7 @@ public class HttpBridgeServer : IPrintBridgeServer
         Dictionary<string, JsonElement>? sent = null;
         if (request.HttpMethod == "POST")
         {
-            using var reader = new StreamReader(request.InputStream, request.ContentEncoding ?? Encoding.UTF8);
-            var body = await reader.ReadToEndAsync();
+            var body = _buffer.Value?.RequestBody ?? string.Empty;
             if (!string.IsNullOrWhiteSpace(body))
             {
                 try { sent = JsonSerializer.Deserialize<EscPosRequest>(body, JsonOpts)?.Variables; }
@@ -798,25 +822,18 @@ public class HttpBridgeServer : IPrintBridgeServer
         await WriteBytesAsync(response, bytes, "application/octet-stream");
     }
 
-    // --- Image variable resolution ---
 
-    /// <summary>
-    /// Resolves an image variable value to a local file path.
-    /// Handles data: URIs (base64), http(s) URLs, and plain file paths.
-    /// </summary>
     private static async Task<string?> ResolveImageVariable(string value)
     {
         try
         {
             if (value.StartsWith("data:image", StringComparison.OrdinalIgnoreCase))
             {
-                // data:image/png;base64,iVBOR...
                 var commaIdx = value.IndexOf(',');
                 if (commaIdx < 0) return null;
                 var base64 = value[(commaIdx + 1)..];
                 var bytes = Convert.FromBase64String(base64);
 
-                // Detect extension from the mime type
                 var ext = ".png";
                 var mimeEnd = value.IndexOf(';');
                 if (mimeEnd > 0)
@@ -846,7 +863,6 @@ public class HttpBridgeServer : IPrintBridgeServer
                 return tempPath;
             }
 
-            // Plain file path — return as-is
             return value;
         }
         catch
@@ -855,21 +871,12 @@ public class HttpBridgeServer : IPrintBridgeServer
         }
     }
 
-    // --- Variable merging ---
 
-    /// <summary>
-    /// Merges a template's variable defaults with the values sent in a request.
-    /// Handles <see cref="Dictionary{String, JsonElement}"/> input.
-    /// Builds a <see cref="Dictionary{String, String}"/> for text replacement of String/Number types only.
-    /// For Number variables with a NumberFormat, applies the format.
-    /// Array and Image types are skipped (they are handled separately).
-    /// </summary>
     private static Dictionary<string, string> MergeVariables(IEnumerable<TicketVariable> defined, IDictionary<string, JsonElement>? sent)
     {
         var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var varDefs = defined.ToDictionary(v => v.Name, v => v, StringComparer.OrdinalIgnoreCase);
 
-        // Start with defaults for String/Number types
         foreach (var v in defined)
         {
             if (string.IsNullOrWhiteSpace(v.Name)) continue;
@@ -884,7 +891,6 @@ public class HttpBridgeServer : IPrintBridgeServer
                 varDefs.TryGetValue(kvp.Key, out var varDef);
                 var varType = varDef?.Type ?? VariableType.String;
 
-                // Skip Array and Image — they are expanded/resolved elsewhere
                 if (varType == VariableType.Array || varType == VariableType.Image) continue;
 
                 string textValue = kvp.Value.ValueKind switch
@@ -903,7 +909,6 @@ public class HttpBridgeServer : IPrintBridgeServer
         return values;
     }
 
-    /// <summary>Formats a JSON number element using an optional .NET format string.</summary>
     private static string FormatNumber(JsonElement elem, string? format)
     {
         if (string.IsNullOrWhiteSpace(format))
@@ -915,7 +920,6 @@ public class HttpBridgeServer : IPrintBridgeServer
         return elem.GetRawText();
     }
 
-    /// <summary>Replaces {{name}} tokens in every text / column cell of the elements in place.</summary>
     private static void ApplyVariables(IEnumerable<TicketElement> elements, IDictionary<string, string> values)
     {
         if (values.Count == 0) return;
@@ -934,7 +938,6 @@ public class HttpBridgeServer : IPrintBridgeServer
         }
     }
 
-    // --- Template loading ---
 
     private TicketProject LoadProject()
     {
@@ -956,11 +959,12 @@ public class HttpBridgeServer : IPrintBridgeServer
             ?? project.Templates.FirstOrDefault(t => string.Equals(t.Name, id, StringComparison.OrdinalIgnoreCase));
     }
 
-    // --- Response writers ---
 
     private static async Task WriteJsonAsync(HttpListenerResponse response, object content)
     {
-        var buffer = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(content));
+        string json = JsonSerializer.Serialize(content);
+        if (_buffer.Value is { } b) b.ResponseBody = Truncate(json);
+        var buffer = Encoding.UTF8.GetBytes(json);
         response.ContentType = "application/json; charset=utf-8";
         response.ContentLength64 = buffer.Length;
         await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
@@ -984,7 +988,6 @@ public class HttpBridgeServer : IPrintBridgeServer
         response.Close();
     }
 
-    // --- DTOs ---
 
     private class ConnectRequest
     {
