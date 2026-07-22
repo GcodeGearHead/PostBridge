@@ -16,22 +16,13 @@ using PostBridge.Infrastructure.Services;
 
 namespace PostBridge.Infrastructure.EscPos;
 
-/// <summary>
-/// Encodes a ticket into a raw ESC/POS byte stream. Text, columns and separators
-/// are emitted as native commands; QR codes use the native ESC/POS QR commands;
-/// barcodes and images are rasterised (GS v 0) reusing <see cref="CodeImageService"/>
-/// so the output matches what the GDI preview/printer produces.
-/// </summary>
 public sealed class EscPosEncoder : IEscPosEncoder
 {
     static EscPosEncoder()
     {
-        // CP858 / CP850 etc. live in System.Text.Encoding.CodePages, not in the
-        // default .NET provider — register it once so accented Spanish encodes.
         System.Text.Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
     }
 
-    // --- ESC/POS control bytes ----------------------------------------------
     private const byte ESC = 0x1B;
     private const byte GS = 0x1D;
     private const byte LF = 0x0A;
@@ -45,7 +36,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
 
         using var ms = new MemoryStream();
 
-        // Initialise + select code page.
         Write(ms, ESC, (byte)'@');
         Write(ms, ESC, (byte)'t', codePageCmd);
 
@@ -55,7 +45,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
                 EncodeElement(ms, elem, enc, dotsPerLine, charsPerLine, job);
         }
 
-        // Feed clear of the head, then cut.
         Write(ms, ESC, (byte)'d', 4);
         if (caps.SupportsAutoCut)
             Write(ms, GS, (byte)'V', 1); // partial cut
@@ -105,7 +94,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
         {
             string? imagePath = null;
 
-            // Dynamic image: resolve from job variable
             if (elem.HasDynamicImage && job != null)
             {
                 var dynamicValue = job.GetVariableString(elem.DynamicImageVariable);
@@ -113,7 +101,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
                 {
                     if (dynamicValue.StartsWith("data:image", StringComparison.OrdinalIgnoreCase))
                     {
-                        // Base64 data URI → decode to temp file
                         try
                         {
                             int commaIdx = dynamicValue.IndexOf(',');
@@ -130,13 +117,11 @@ public sealed class EscPosEncoder : IEscPosEncoder
                     }
                     else
                     {
-                        // Treat as file path
                         imagePath = dynamicValue;
                     }
                 }
             }
 
-            // Fall back to static ImagePath
             if (string.IsNullOrEmpty(imagePath))
                 imagePath = elem.ImagePath;
 
@@ -154,7 +139,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
         }
     }
 
-    // --- ArrayTable ---------------------------------------------------------
 
     private void EncodeArrayTable(MemoryStream ms, TicketElement elem, System.Text.Encoding enc, int dotsPerLine, int charsPerLine, PrintJob job)
     {
@@ -164,7 +148,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
         var colDefs = elem.ArrayColumns?.ToList();
         if (colDefs == null || colDefs.Count == 0) return;
 
-        // Optional header row
         if (elem.ShowArrayHeader)
         {
             var headerCols = colDefs.Select(cd => (
@@ -174,13 +157,11 @@ public sealed class EscPosEncoder : IEscPosEncoder
                 bold: true)).ToList();
             EncodeStyledColumns(ms, headerCols, charsPerLine, enc);
 
-            // Print a separator line below the header
             SetAlignment(ms, "Left");
             WriteText(ms, new string('-', charsPerLine), enc);
             Write(ms, LF);
         }
 
-        // Data rows
         for (int i = 0; i < rows.Count; i++)
         {
             var row = rows[i];
@@ -201,7 +182,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
 
             EncodeStyledColumns(ms, dataCols, charsPerLine, enc);
 
-            // Row separator (only between rows, not after the last one)
             if (i < rows.Count - 1)
             {
                 switch (elem.ArraySeparatorStyle)
@@ -214,13 +194,11 @@ public sealed class EscPosEncoder : IEscPosEncoder
                     case "Space":
                         Write(ms, LF);
                         break;
-                    // "None" → nothing
                 }
             }
         }
     }
 
-    /// <summary>Formats a JSON cell value using the optional format pattern.</summary>
     private static string FormatCellValue(JsonElement val, string? format)
     {
         if (val.ValueKind == JsonValueKind.Number && !string.IsNullOrEmpty(format))
@@ -246,13 +224,7 @@ public sealed class EscPosEncoder : IEscPosEncoder
         };
     }
 
-    // --- ApplyTypedVariables ------------------------------------------------
 
-    /// <summary>
-    /// Performs {{token}} replacement on all text-bearing elements using the
-    /// String and Number variables from the job. Array and Image variables are
-    /// skipped (they are expanded by their own element handlers).
-    /// </summary>
     public static void ApplyTypedVariables(
         IEnumerable<TicketElement> elements,
         PrintJob job,
@@ -260,7 +232,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
     {
         if (elements == null || job == null) return;
 
-        // Build a flat string dictionary from String/Number variables
         var tokens = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var defList = definitions?.ToList() ?? new List<TicketVariable>();
 
@@ -272,7 +243,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
             var raw = job.GetVariableString(def.Name);
             if (raw == null)
             {
-                // Use default value if present
                 if (!string.IsNullOrEmpty(def.DefaultValue))
                     tokens[def.Name] = def.DefaultValue;
                 continue;
@@ -290,9 +260,10 @@ public sealed class EscPosEncoder : IEscPosEncoder
             tokens[def.Name] = raw;
         }
 
+        SystemTicketVariables.ApplyDefaults(tokens);
+
         if (tokens.Count == 0) return;
 
-        // Apply replacements to all text-bearing properties
         foreach (var elem in elements)
         {
             if (!string.IsNullOrEmpty(elem.ContentPreview))
@@ -318,7 +289,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
         return text;
     }
 
-    // --- Text ---------------------------------------------------------------
 
     private void EncodeText(MemoryStream ms, string text, string alignment, bool bold, int fontSize, System.Text.Encoding enc)
     {
@@ -329,13 +299,11 @@ public sealed class EscPosEncoder : IEscPosEncoder
         WriteText(ms, text, enc);
         Write(ms, LF);
 
-        // Reset styles so they don't leak into the next element.
         Write(ms, GS, (byte)'!', 0);
         if (bold) Write(ms, ESC, (byte)'E', 0);
         SetAlignment(ms, "Left");
     }
 
-    /// <summary>Lays a "Columns" row onto a single monospaced line of <paramref name="charsPerLine"/> chars.</summary>
     private void EncodeColumns(MemoryStream ms, IEnumerable<TicketColumn> columns, int charsPerLine, System.Text.Encoding enc)
     {
         var cols = columns.ToList();
@@ -359,12 +327,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
         Write(ms, LF);
     }
 
-    /// <summary>
-    /// Lays out a weighted row like <see cref="EncodeColumns"/> but toggles ESC/POS
-    /// emphasis (bold) per cell. Used by array tables so individual columns can be
-    /// bold. Font size/italic are not applied here: mixing character sizes on a
-    /// monospaced line would break column alignment on thermal printers.
-    /// </summary>
     private void EncodeStyledColumns(MemoryStream ms, List<(string text, int width, string alignment, bool bold)> cols, int charsPerLine, System.Text.Encoding enc)
     {
         int totalWeight = cols.Sum(c => c.width > 0 ? c.width : 1);
@@ -388,7 +350,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
         Write(ms, LF);
     }
 
-    /// <summary>Truncates or pads a cell's text to exactly <paramref name="width"/> chars per its alignment.</summary>
     private static string FitCell(string text, int width, string alignment)
     {
         if (width <= 0) return string.Empty;
@@ -404,7 +365,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
         };
     }
 
-    // --- Native QR ----------------------------------------------------------
 
     private void EncodeQr(MemoryStream ms, string content, int scalePercent)
     {
@@ -413,25 +373,18 @@ public sealed class EscPosEncoder : IEscPosEncoder
 
         SetAlignment(ms, "Center");
 
-        // Select model 2.
         Write(ms, GS, (byte)'(', (byte)'k', 4, 0, 49, 65, 50, 0);
-        // Module size.
         Write(ms, GS, (byte)'(', (byte)'k', 3, 0, 49, 67, (byte)module);
-        // Error correction level M (48=L,49=M,50=Q,51=H).
         Write(ms, GS, (byte)'(', (byte)'k', 3, 0, 49, 69, 49);
-        // Store data (pL pH cover the 3 header bytes + payload).
         int len = data.Length + 3;
         Write(ms, GS, (byte)'(', (byte)'k', (byte)(len & 0xFF), (byte)((len >> 8) & 0xFF), 49, 80, 48);
         ms.Write(data, 0, data.Length);
-        // Print the symbol.
         Write(ms, GS, (byte)'(', (byte)'k', 3, 0, 49, 81, 48);
 
         SetAlignment(ms, "Left");
     }
 
-    // --- Raster (GS v 0) ----------------------------------------------------
 
-    /// <summary>Scales a bitmap to fit the head width, thresholds to 1-bpp and emits it centered as a raster image.</summary>
     private void AppendRaster(MemoryStream ms, Bitmap source, int targetWidth, int dotsPerLine)
     {
         int width = Math.Min(Math.Max(8, targetWidth), dotsPerLine);
@@ -460,7 +413,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
                 {
                     int p = x * 4;
                     byte b = row[p], gg = row[p + 1], r = row[p + 2], a = row[p + 3];
-                    // Transparent pixels are paper-white; otherwise threshold on luminance.
                     bool black = a >= 128 && (0.299 * r + 0.587 * gg + 0.114 * b) < 128;
                     if (black)
                         raster[y * bytesPerRow + (x >> 3)] |= (byte)(0x80 >> (x & 7));
@@ -473,7 +425,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
         }
 
         SetAlignment(ms, "Center");
-        // GS v 0 m xL xH yL yH [data]
         Write(ms, GS, (byte)'v', (byte)'0', 0,
             (byte)(bytesPerRow & 0xFF), (byte)((bytesPerRow >> 8) & 0xFF),
             (byte)(height & 0xFF), (byte)((height >> 8) & 0xFF));
@@ -481,7 +432,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
         SetAlignment(ms, "Left");
     }
 
-    // --- Helpers ------------------------------------------------------------
 
     private static void SetAlignment(MemoryStream ms, string alignment)
     {
@@ -489,7 +439,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
         Write(ms, ESC, (byte)'a', n);
     }
 
-    /// <summary>GS ! size byte: scales width/height up to 2x based on the designer's point size.</summary>
     private static byte SizeByte(int fontSize)
     {
         int width = fontSize >= 28 ? 1 : 0;  // bit 4..6 = width multiplier - 1
@@ -499,7 +448,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
 
     private static void WriteText(MemoryStream ms, string text, System.Text.Encoding enc)
     {
-        // ESC/POS lines are terminated by LF; collapse any CRLF the design carries.
         var normalised = (text ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
         var bytes = enc.GetBytes(normalised);
         ms.Write(bytes, 0, bytes.Length);
@@ -509,7 +457,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
 
     private static System.Text.Encoding ResolveEncoding(string codePage, out byte escTValue)
     {
-        // (escT command value, .NET code page) for the page names the auto-config produces.
         (byte cmd, int cp) map = (codePage ?? string.Empty).ToUpperInvariant().Replace("CP", "").Trim() switch
         {
             "437" => (0, 437),
@@ -530,7 +477,6 @@ public sealed class EscPosEncoder : IEscPosEncoder
         }
     }
 
-    /// <summary>Derives sensible capabilities from a paper width when none are configured.</summary>
     public static PrinterCapabilities DefaultCaps(int paperWidthMm) => new()
     {
         PaperWidthMm = paperWidthMm <= 0 ? 80 : paperWidthMm,
