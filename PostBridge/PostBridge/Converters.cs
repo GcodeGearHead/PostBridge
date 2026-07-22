@@ -27,7 +27,6 @@ namespace PostBridge
         }
     }
 
-    /// <summary>Parses a "#RRGGBB" / "#AARRGGBB" hex string into a Color.</summary>
     public static class HexColor
     {
         public static Color Parse(string? hex)
@@ -74,10 +73,6 @@ namespace PostBridge
             => value is SolidColorBrush b ? HexColor.ToHex(b.Color) : "#000000";
     }
 
-    /// <summary>
-    /// Bridges an integer model property to a string ComboBox Tag (and back), so
-    /// SelectedValue/SelectedValuePath="Tag" actually matches and round-trips.
-    /// </summary>
     public sealed class IntToStringConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)
@@ -87,7 +82,15 @@ namespace PostBridge
             => int.TryParse(value as string, out int i) ? i : 0;
     }
 
-    /// <summary>Maps an HTTP status code to a badge colour (2xx green, 3xx blue, 4xx amber, 5xx red).</summary>
+    public sealed class IntToDoubleConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, string language)
+            => value is int i ? (double)i : 0d;
+
+        public object ConvertBack(object value, Type targetType, object parameter, string language)
+            => value is double d ? (int)Math.Round(d) : 0;
+    }
+
     public sealed class StatusCodeToBrushConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language)

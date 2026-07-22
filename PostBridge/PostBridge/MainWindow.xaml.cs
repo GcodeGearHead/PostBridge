@@ -234,11 +234,22 @@ namespace PostBridge
 
         private void TrayStatus_Click(object sender, RoutedEventArgs e) => NavigateTo("bridge");
 
-        private void ShowMainWindow()
+        private void ShowMainWindow() => BringToForeground();
+
+        public void BringToForeground()
         {
+            if (_appWindow.Presenter is OverlappedPresenter presenter && presenter.State == OverlappedPresenterState.Minimized)
+                presenter.Restore();
+
             _appWindow.Show();
             Activate();
+
+            var hwnd = WindowNative.GetWindowHandle(this);
+            SetForegroundWindow(hwnd);
         }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
 
         /// <summary>Shows the window and selects the navigation page with the given tag.</summary>
         private void NavigateTo(string tag)
@@ -364,8 +375,22 @@ namespace PostBridge
             Microsoft.UI.Xaml.Application.Current.Exit();
         }
 
-        private static Brush ResBrush(string key) =>
-            (Brush)Microsoft.UI.Xaml.Application.Current.Resources[key];
+        private static Brush ResBrush(string key)
+        {
+            try
+            {
+                if (Microsoft.UI.Xaml.Application.Current.Resources.TryGetValue(key, out var val) && val is Brush b)
+                    return b;
+            }
+            catch { }
+            try
+            {
+                if (Microsoft.UI.Xaml.Application.Current.Resources.TryGetValue("BrandAccentBrush", out var val) && val is Brush b)
+                    return b;
+            }
+            catch { }
+            return new SolidColorBrush(Microsoft.UI.Colors.RoyalBlue);
+        }
 
         private async void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
         {
@@ -598,6 +623,49 @@ namespace PostBridge
             RequestLog.Clear();
             try { _requestRepo.Clear(); } catch { }
             UpdateRequestLogEmpty();
+            if (RequestDetailPanel != null) RequestDetailPanel.Visibility = Visibility.Collapsed;
+        }
+
+        private void RequestLog_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (RequestLogListView.SelectedItem is not RequestLogEntry entry)
+            {
+                RequestDetailPanel.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            DetailTitle.Text = $"{entry.Method} {entry.FullPath}";
+
+            var meta = new List<string>
+            {
+                $"Status {entry.StatusCode} ({entry.StatusText})",
+                entry.DurationText,
+                entry.Timestamp.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"),
+            };
+            if (!string.IsNullOrWhiteSpace(entry.ClientAddress)) meta.Add(entry.ClientAddress);
+            if (!string.IsNullOrWhiteSpace(entry.Origin)) meta.Add(entry.Origin);
+            if (!string.IsNullOrWhiteSpace(entry.ContentType)) meta.Add(entry.ContentType);
+            if (!string.IsNullOrWhiteSpace(entry.TokenLabel)) meta.Add("🔑 " + entry.TokenLabel);
+            DetailMeta.Text = string.Join("   ·   ", meta);
+
+            DetailErrorSection.Visibility = entry.HasError ? Visibility.Visible : Visibility.Collapsed;
+            DetailError.Text = entry.Error;
+
+            DetailHeaders.Text = entry.RequestHeaders;
+
+            DetailRequestSection.Visibility = entry.HasRequestBody ? Visibility.Visible : Visibility.Collapsed;
+            DetailRequestBody.Text = entry.RequestBody;
+
+            DetailResponseSection.Visibility = entry.HasResponseBody ? Visibility.Visible : Visibility.Collapsed;
+            DetailResponseBody.Text = entry.ResponseBody;
+
+            RequestDetailPanel.Visibility = Visibility.Visible;
+        }
+
+        private void CloseRequestDetail_Click(object sender, RoutedEventArgs e)
+        {
+            RequestLogListView.SelectedItem = null;
+            RequestDetailPanel.Visibility = Visibility.Collapsed;
         }
 
         // ---- Connection Tokens ----
@@ -1590,27 +1658,57 @@ namespace PostBridge
         /// Opens a menu of the ticket's variables and inserts the chosen token at
         /// the caret of the associated TextBox (text content or a column cell).
         /// </summary>
+        private List<(string Name, string Token)> AvailableTokens()
+        {
+            var list = TicketVariables
+                .Where(v => !string.IsNullOrWhiteSpace(v.Name))
+                .Select(v => (v.Name, v.Token))
+                .ToList();
+            foreach (var (name, _) in SystemTicketVariables.Definitions)
+                if (!list.Any(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase)))
+                    list.Add((name, "{{" + name + "}}"));
+            return list;
+        }
+
         private void InsertVarIntoBox_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not Button btn || btn.Tag is not TextBox box) return;
 
             var flyout = new MenuFlyout();
-            var named = TicketVariables.Where(v => !string.IsNullOrWhiteSpace(v.Name)).ToList();
-            if (named.Count == 0)
+            var tokens = AvailableTokens();
+            if (tokens.Count == 0)
             {
                 flyout.Items.Add(new MenuFlyoutItem { Text = _res.GetString("DesignerVarsEmpty"), IsEnabled = false });
             }
             else
             {
-                foreach (var v in named)
+                foreach (var (_, token) in tokens)
                 {
-                    var item = new MenuFlyoutItem { Text = v.Token };
-                    var token = v.Token;
-                    item.Click += (_, _) => InsertAtCaret(box, token);
+                    var item = new MenuFlyoutItem { Text = token };
+                    var captured = token;
+                    item.Click += (_, _) => InsertAtCaret(box, captured);
                     flyout.Items.Add(item);
                 }
             }
             flyout.ShowAt(btn);
+        }
+
+        private void VarAutoComplete_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (sender is not TextBox box) return;
+            int caret = box.SelectionStart;
+            string text = box.Text ?? string.Empty;
+            if (caret < 2 || text[caret - 1] != '{' || text[caret - 2] != '{') return;
+
+            var flyout = new MenuFlyout { Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.Bottom };
+            foreach (var (name, _) in AvailableTokens())
+            {
+                var item = new MenuFlyoutItem { Text = name };
+                var completion = name + "}}";
+                item.Click += (_, _) => InsertAtCaret(box, completion);
+                flyout.Items.Add(item);
+            }
+            if (flyout.Items.Count > 0) flyout.ShowAt(box);
         }
 
         private static void InsertAtCaret(TextBox box, string text)
@@ -1685,6 +1783,17 @@ namespace PostBridge
             var selected = DesignerListView.SelectedItem as TicketElement;
             foreach (var el in TicketElements)
                 el.IsEditing = ReferenceEquals(el, selected);
+            UpdatePreviewSelectionHighlight(selected);
+        }
+
+        private void UpdatePreviewSelectionHighlight(TicketElement? selected)
+        {
+            if (PreviewStack == null) return;
+            var accent = ResBrush("BrandAccentBrush");
+            var transparent = new SolidColorBrush(Colors.Transparent);
+            foreach (var child in PreviewStack.Children)
+                if (child is Border b)
+                    b.BorderBrush = ReferenceEquals(b.Tag, selected) ? accent : transparent;
         }
 
         // Bound the designer to the visible viewport so the elements list and the
@@ -1694,8 +1803,21 @@ namespace PostBridge
             if (DesignerBody == null) return;
             double available = ContentScroll.ViewportHeight;
             if (available <= 0) available = e.NewSize.Height;
-            double h = available - 84; // template toolbar row + paddings
+            double h = available - 84;
             DesignerBody.Height = h > 360 ? h : 360;
+
+            ApplyDesignerResponsiveLayout(e.NewSize.Width);
+        }
+
+        private void ApplyDesignerResponsiveLayout(double width)
+        {
+            if (PaletteColumn == null || PaletteCard == null) return;
+
+            bool showPalette = width >= 760;
+            PaletteCard.Visibility = showPalette ? Visibility.Visible : Visibility.Collapsed;
+            PaletteColumn.Width = showPalette
+                ? new GridLength(width < 1000 ? 176 : 220)
+                : new GridLength(0);
         }
 
         // --- Template management ---
@@ -2258,30 +2380,73 @@ namespace PostBridge
 
             double paperWidth = PreviewPaper?.Width ?? 290;
             var black = new SolidColorBrush(Colors.Black);
+            var tokens = BuildPreviewTokens();
 
             foreach (var el in TicketElements.ToList())
             {
                 if (version != _previewVersion) return;
 
                 FrameworkElement? fe = null;
-                try { fe = await BuildPreviewElementAsync(el, black, paperWidth); }
+                try { fe = await BuildPreviewElementAsync(el, black, paperWidth, tokens); }
                 catch { }
 
                 if (version != _previewVersion) return;
-                if (fe != null) PreviewStack.Children.Add(fe);
+                if (fe != null) PreviewStack.Children.Add(WrapSelectablePreview(fe, el));
             }
         }
 
-        private async Task<FrameworkElement?> BuildPreviewElementAsync(TicketElement el, Brush black, double paperWidth)
+        private FrameworkElement WrapSelectablePreview(FrameworkElement content, TicketElement el)
         {
-            // The ticket's typeface applies to every text-bearing element (not per element).
+            var host = new Border
+            {
+                Child = content,
+                Padding = new Thickness(2),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(3),
+                BorderBrush = el.IsEditing ? ResBrush("BrandAccentBrush") : new SolidColorBrush(Colors.Transparent),
+                Background = new SolidColorBrush(Colors.Transparent),
+                Tag = el,
+            };
+            host.Tapped += PreviewElement_Tapped;
+            return host;
+        }
+
+        private void PreviewElement_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
+        {
+            if (sender is FrameworkElement fe && fe.Tag is TicketElement el)
+                DesignerListView.SelectedItem = el;
+        }
+
+        private Dictionary<string, string> BuildPreviewTokens()
+        {
+            var tokens = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var v in TicketVariables)
+            {
+                if (string.IsNullOrWhiteSpace(v.Name)) continue;
+                if (v.Type is VariableType.Array or VariableType.Image) continue;
+                if (!string.IsNullOrEmpty(v.DefaultValue)) tokens[v.Name] = v.DefaultValue;
+            }
+            SystemTicketVariables.ApplyDefaults(tokens);
+            return tokens;
+        }
+
+        private static string ResolvePreviewTokens(string? text, Dictionary<string, string> tokens)
+        {
+            if (string.IsNullOrEmpty(text)) return text ?? string.Empty;
+            foreach (var kvp in tokens)
+                text = text.Replace("{{" + kvp.Key + "}}", kvp.Value, StringComparison.OrdinalIgnoreCase);
+            return text;
+        }
+
+        private async Task<FrameworkElement?> BuildPreviewElementAsync(TicketElement el, Brush black, double paperWidth, Dictionary<string, string> tokens)
+        {
             var ticketFont = new FontFamily(string.IsNullOrWhiteSpace(_activeTemplate?.FontFamily) ? "Consolas" : _activeTemplate!.FontFamily);
 
             if (el.IsTextElement)
             {
                 return new TextBlock
                 {
-                    Text = el.ContentPreview,
+                    Text = ResolvePreviewTokens(el.ContentPreview, tokens),
                     Foreground = black,
                     FontFamily = ticketFont,
                     TextWrapping = TextWrapping.Wrap,
@@ -2311,7 +2476,7 @@ namespace PostBridge
                 {
                     var tb = new TextBlock
                     {
-                        Text = col.Text,
+                        Text = ResolvePreviewTokens(col.Text, tokens),
                         Foreground = black,
                         FontFamily = ticketFont,
                         TextWrapping = TextWrapping.Wrap,
@@ -2394,7 +2559,8 @@ namespace PostBridge
 
             if (el.IsQRCodeElement && !string.IsNullOrEmpty(el.ContentPreview))
             {
-                string content = el.ContentPreview;
+                string content = ResolvePreviewTokens(el.ContentPreview, tokens);
+                if (string.IsNullOrEmpty(content)) return null;
                 string hex = el.ForegroundColorHex;
                 string? logo = string.IsNullOrEmpty(el.QrLogoPath) ? null : el.QrLogoPath;
                 byte[] png = await Task.Run(() => CodeImageService.GenerateQrPng(content, hex, logo, 8));
@@ -2404,7 +2570,8 @@ namespace PostBridge
 
             if (el.IsBarcodeElement && !string.IsNullOrEmpty(el.ContentPreview))
             {
-                string content = el.ContentPreview;
+                string content = ResolvePreviewTokens(el.ContentPreview, tokens);
+                if (string.IsNullOrEmpty(content)) return null;
                 string type = el.BarcodeType;
                 byte[] png = await Task.Run(() => CodeImageService.GenerateBarcodePng(content, type, 320, 90));
                 return await PngToImageAsync(png, paperWidth - 32);

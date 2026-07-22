@@ -36,12 +36,12 @@ namespace PostBridge
             _window.Activate();
         }
 
-        /// <summary>
-        /// Applies a UI language immediately by recreating the main window under the new
-        /// PrimaryLanguageOverride — WinUI does not re-evaluate x:Uid resources in place, so
-        /// rebuilding the window is the reliable way to switch without restarting the process.
-        /// All persisted state lives on disk, so the fresh window reloads it transparently.
-        /// </summary>
+        public void OnRedirected()
+        {
+            if (_window is not MainWindow mw) return;
+            mw.DispatcherQueue.TryEnqueue(mw.BringToForeground);
+        }
+
         public async void SwitchLanguage(string language)
         {
             if (string.IsNullOrWhiteSpace(language)) return;
@@ -49,12 +49,8 @@ namespace PostBridge
             Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = language;
             Windows.Storage.ApplicationData.Current.LocalSettings.Values["AppLanguage"] = language;
 
-            // WinUI does not re-evaluate x:Uid resources in place, and recreating the window
-            // in-process was unreliable (black flash / minimized window). A fast process restart
-            // applies the language cleanly: the relaunched instance reads the saved language in
-            // its constructor (before InitializeComponent), so all resources load translated.
             if (_window is MainWindow mw)
-                await mw.PrepareForLanguageSwitchAsync(); // release server + tray first
+                await mw.PrepareForLanguageSwitchAsync();
 
             Microsoft.Windows.AppLifecycle.AppInstance.Restart(string.Empty);
         }

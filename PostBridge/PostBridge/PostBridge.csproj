@@ -11,6 +11,8 @@
     <Nullable>enable</Nullable>
     <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
     <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <DisableXamlGeneratedMain>true</DisableXamlGeneratedMain>
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
