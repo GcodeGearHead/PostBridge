@@ -11,7 +11,6 @@ using global::PostBridge.Domain.Enums;
 
 namespace PostBridge.Infrastructure.Services;
 
-/// <summary>Renders a ticket template to a standalone HTML preview that mirrors the in-app live preview.</summary>
 public static class TicketHtmlRenderer
 {
     public static string Render(TicketTemplate template)
@@ -40,11 +39,6 @@ public static class TicketHtmlRenderer
         return sb.ToString();
     }
 
-    /// <summary>
-    /// Renders the template with actual data from a <see cref="PrintJob"/>.
-    /// Resolves {{tokens}} from job variables, expands ArrayTable rows,
-    /// and embeds dynamic images inline.
-    /// </summary>
     public static string Render(TicketTemplate template, PrintJob job)
     {
         int paperPx = template.PaperWidthMm <= 58 ? 220 : 300;
@@ -65,7 +59,6 @@ public static class TicketHtmlRenderer
         sb.Append(".arr-table td{padding:3px 4px;}");
         sb.Append("</style></head><body><div class=\"paper\">");
 
-        // Build token dictionary for {{}} replacement
         var tokens = BuildTokenDictionary(job, template.Variables);
 
         foreach (var el in template.Elements)
@@ -77,7 +70,6 @@ public static class TicketHtmlRenderer
         return sb.ToString();
     }
 
-    // --- Design-time rendering (no job data) --------------------------------
 
     private static void RenderElementDesign(StringBuilder sb, TicketElement el, int paperPx)
     {
@@ -123,14 +115,12 @@ public static class TicketHtmlRenderer
         }
         else if (el.IsArrayTableElement)
         {
-            // Design-time placeholder: styled table with column headers and 2 example rows
             RenderArrayTablePlaceholder(sb, el);
         }
         else if (el.IsImageElement)
         {
             if (el.HasDynamicImage && string.IsNullOrEmpty(el.ImagePath))
             {
-                // Dynamic image placeholder
                 sb.Append($"<div style=\"border:2px dashed #aaa;padding:20px;text-align:center;color:#888;font-size:13px;margin:6px 0;\">");
                 sb.Append($"{{{{{WebUtility.HtmlEncode(el.DynamicImageVariable)}}}}}");
                 sb.Append("</div>");
@@ -149,7 +139,6 @@ public static class TicketHtmlRenderer
         }
     }
 
-    // --- Live rendering (with job data) -------------------------------------
 
     private static void RenderElementLive(StringBuilder sb, TicketElement el, int paperPx, PrintJob job, Dictionary<string, string> tokens)
     {
@@ -163,7 +152,6 @@ public static class TicketHtmlRenderer
         }
         else if (el.IsColumnsElement && el.Columns is { Count: > 0 })
         {
-            // Replace tokens in column texts for live rendering
             var resolvedCols = el.Columns.Select(c => new TicketColumn
             {
                 Text = ReplaceTokens(c.Text ?? "", tokens),
@@ -212,7 +200,6 @@ public static class TicketHtmlRenderer
         {
             string? imgSrc = null;
 
-            // Dynamic image: resolve from job variable
             if (el.HasDynamicImage)
             {
                 var dynamicValue = job.GetVariableString(el.DynamicImageVariable);
@@ -220,7 +207,6 @@ public static class TicketHtmlRenderer
                 {
                     if (dynamicValue.StartsWith("data:image", StringComparison.OrdinalIgnoreCase))
                     {
-                        // Already a data URI — use directly
                         imgSrc = dynamicValue;
                     }
                     else if (File.Exists(dynamicValue))
@@ -236,7 +222,6 @@ public static class TicketHtmlRenderer
                 }
             }
 
-            // Fall back to static ImagePath
             if (imgSrc == null && !string.IsNullOrEmpty(el.ImagePath) && File.Exists(el.ImagePath))
             {
                 try
@@ -256,7 +241,6 @@ public static class TicketHtmlRenderer
         }
     }
 
-    // --- ArrayTable helpers -------------------------------------------------
 
     private static void RenderArrayTablePlaceholder(StringBuilder sb, TicketElement el)
     {
@@ -271,7 +255,6 @@ public static class TicketHtmlRenderer
 
         sb.Append("<table style=\"width:100%;border-collapse:collapse;font-family:'Consolas','Courier New',monospace;font-size:13px;margin:6px 0;border:1px dashed #ccc;\">");
 
-        // Header row
         if (el.ShowArrayHeader)
         {
             sb.Append("<tr style=\"border-bottom:1px dashed #999;\">");
@@ -283,7 +266,6 @@ public static class TicketHtmlRenderer
             sb.Append("</tr>");
         }
 
-        // 2 example rows
         for (int row = 1; row <= 2; row++)
         {
             sb.Append("<tr>");
@@ -306,7 +288,6 @@ public static class TicketHtmlRenderer
 
         sb.Append("<table class=\"arr-table\">");
 
-        // Header row
         if (el.ShowArrayHeader)
         {
             sb.Append("<tr>");
@@ -318,7 +299,6 @@ public static class TicketHtmlRenderer
             sb.Append("</tr>");
         }
 
-        // Data rows
         foreach (var row in rows)
         {
             sb.Append("<tr>");
@@ -334,7 +314,6 @@ public static class TicketHtmlRenderer
             }
             sb.Append("</tr>");
 
-            // Row separator
             if (el.ArraySeparatorStyle == "Line")
             {
                 sb.Append($"<tr><td colspan=\"{colDefs.Count}\" style=\"border-bottom:1px dashed #ccc;padding:0;\"></td></tr>");
@@ -348,7 +327,6 @@ public static class TicketHtmlRenderer
         sb.Append("</table>");
     }
 
-    /// <summary>Inline CSS for an array-table cell: alignment, weight, italic and size.</summary>
     private static string ColCss(ArrayColumnDefinition col, bool header)
     {
         string align = col.TextAlignment switch { "Center" => "center", "Right" => "right", _ => "left" };
@@ -359,7 +337,6 @@ public static class TicketHtmlRenderer
         return s.ToString();
     }
 
-    /// <summary>Builds a safe CSS font-family value with a monospace fallback.</summary>
     private static string CssFontFamily(string? family)
     {
         if (string.IsNullOrWhiteSpace(family)) return "'Consolas','Courier New',monospace";
@@ -367,7 +344,6 @@ public static class TicketHtmlRenderer
         return $"'{safe}','Consolas','Courier New',monospace";
     }
 
-    // --- Columns helper -----------------------------------------------------
 
     private static void RenderColumnsHtml(StringBuilder sb, IEnumerable<TicketColumn> columns)
     {
@@ -384,12 +360,15 @@ public static class TicketHtmlRenderer
         sb.Append("</div>");
     }
 
-    // --- Shared helpers -----------------------------------------------------
 
     private static Dictionary<string, string> BuildTokenDictionary(PrintJob job, IEnumerable<TicketVariable>? definitions)
     {
         var tokens = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        if (job == null) return tokens;
+        if (job == null)
+        {
+            SystemTicketVariables.ApplyDefaults(tokens);
+            return tokens;
+        }
 
         var defList = definitions?.ToList() ?? new List<TicketVariable>();
 
@@ -418,6 +397,7 @@ public static class TicketHtmlRenderer
             tokens[def.Name] = raw;
         }
 
+        SystemTicketVariables.ApplyDefaults(tokens);
         return tokens;
     }
 

@@ -119,8 +119,25 @@ public class SqliteRequestLogRepository : IRequestLogRepository
             using var cmd = conn.CreateCommand();
             cmd.CommandText = @"CREATE TABLE IF NOT EXISTS RequestLog (
                 Id INTEGER PRIMARY KEY AUTOINCREMENT, Timestamp TEXT, Method TEXT,
-                Path TEXT, StatusCode INTEGER, ClientAddress TEXT, Origin TEXT, TokenLabel TEXT);";
+                Path TEXT, StatusCode INTEGER, ClientAddress TEXT, Origin TEXT, TokenLabel TEXT,
+                QueryString TEXT, ContentType TEXT, RequestHeaders TEXT, RequestBody TEXT,
+                ResponseBody TEXT, Error TEXT, DurationMs INTEGER);";
             cmd.ExecuteNonQuery();
+
+            foreach (var col in new[]
+            {
+                "QueryString TEXT", "ContentType TEXT", "RequestHeaders TEXT", "RequestBody TEXT",
+                "ResponseBody TEXT", "Error TEXT", "DurationMs INTEGER",
+            })
+            {
+                try
+                {
+                    using var alter = conn.CreateCommand();
+                    alter.CommandText = "ALTER TABLE RequestLog ADD COLUMN " + col + ";";
+                    alter.ExecuteNonQuery();
+                }
+                catch { }
+            }
         }
     }
 
@@ -131,8 +148,9 @@ public class SqliteRequestLogRepository : IRequestLogRepository
             using var conn = SqliteLog.Open(_path);
             using var cmd = conn.CreateCommand();
             cmd.CommandText = @"INSERT INTO RequestLog
-                (Timestamp, Method, Path, StatusCode, ClientAddress, Origin, TokenLabel)
-                VALUES (@ts, @m, @p, @sc, @ip, @o, @tok);";
+                (Timestamp, Method, Path, StatusCode, ClientAddress, Origin, TokenLabel,
+                 QueryString, ContentType, RequestHeaders, RequestBody, ResponseBody, Error, DurationMs)
+                VALUES (@ts, @m, @p, @sc, @ip, @o, @tok, @qs, @ct, @rh, @rb, @resb, @err, @dur);";
             cmd.Parameters.AddWithValue("@ts", SqliteLog.Now(e.Timestamp));
             cmd.Parameters.AddWithValue("@m", e.Method ?? string.Empty);
             cmd.Parameters.AddWithValue("@p", e.Path ?? string.Empty);
@@ -140,6 +158,13 @@ public class SqliteRequestLogRepository : IRequestLogRepository
             cmd.Parameters.AddWithValue("@ip", e.ClientAddress ?? string.Empty);
             cmd.Parameters.AddWithValue("@o", e.Origin ?? string.Empty);
             cmd.Parameters.AddWithValue("@tok", e.TokenLabel ?? string.Empty);
+            cmd.Parameters.AddWithValue("@qs", e.QueryString ?? string.Empty);
+            cmd.Parameters.AddWithValue("@ct", e.ContentType ?? string.Empty);
+            cmd.Parameters.AddWithValue("@rh", e.RequestHeaders ?? string.Empty);
+            cmd.Parameters.AddWithValue("@rb", e.RequestBody ?? string.Empty);
+            cmd.Parameters.AddWithValue("@resb", e.ResponseBody ?? string.Empty);
+            cmd.Parameters.AddWithValue("@err", e.Error ?? string.Empty);
+            cmd.Parameters.AddWithValue("@dur", e.DurationMs);
             cmd.ExecuteNonQuery();
         }
     }
@@ -151,7 +176,9 @@ public class SqliteRequestLogRepository : IRequestLogRepository
         {
             using var conn = SqliteLog.Open(_path);
             using var cmd = conn.CreateCommand();
-            cmd.CommandText = "SELECT Timestamp, Method, Path, StatusCode, ClientAddress, Origin, TokenLabel FROM RequestLog ORDER BY Id DESC LIMIT @max;";
+            cmd.CommandText = @"SELECT Timestamp, Method, Path, StatusCode, ClientAddress, Origin, TokenLabel,
+                QueryString, ContentType, RequestHeaders, RequestBody, ResponseBody, Error, DurationMs
+                FROM RequestLog ORDER BY Id DESC LIMIT @max;";
             cmd.Parameters.AddWithValue("@max", max);
             using var r = cmd.ExecuteReader();
             while (r.Read())
@@ -164,10 +191,20 @@ public class SqliteRequestLogRepository : IRequestLogRepository
                     ClientAddress = r.GetString(4),
                     Origin = r.GetString(5),
                     TokenLabel = r.GetString(6),
+                    QueryString = Str(r, 7),
+                    ContentType = Str(r, 8),
+                    RequestHeaders = Str(r, 9),
+                    RequestBody = Str(r, 10),
+                    ResponseBody = Str(r, 11),
+                    Error = Str(r, 12),
+                    DurationMs = r.IsDBNull(13) ? 0 : r.GetInt64(13),
                 });
         }
         return list;
     }
+
+    private static string Str(Microsoft.Data.Sqlite.SqliteDataReader r, int i)
+        => r.IsDBNull(i) ? string.Empty : r.GetString(i);
 
     public void Clear()
     {
