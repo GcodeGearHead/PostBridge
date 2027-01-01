@@ -8,19 +8,19 @@ public static class SystemTicketVariables
 {
     public static IReadOnlyList<(string Name, string Description)> Definitions { get; } = new List<(string, string)>
     {
-        ("date", "Fecha actual (yyyy-MM-dd)"),
-        ("time", "Hora actual (HH:mm:ss)"),
-        ("time_short", "Hora actual (HH:mm)"),
-        ("datetime", "Fecha y hora (yyyy-MM-dd HH:mm:ss)"),
-        ("year", "Año actual"),
-        ("month", "Mes actual (01-12)"),
-        ("month_name", "Nombre del mes"),
-        ("day", "Día del mes (01-31)"),
-        ("weekday", "Día de la semana"),
-        ("hour", "Hora (00-23)"),
-        ("minute", "Minuto (00-59)"),
-        ("second", "Segundo (00-59)"),
-        ("timestamp", "Marca de tiempo Unix"),
+        ("date", "Current date (yyyy-MM-dd)"),
+        ("time", "Current time (HH:mm:ss)"),
+        ("time_short", "Current time (HH:mm)"),
+        ("datetime", "Date and time (yyyy-MM-dd HH:mm:ss)"),
+        ("year", "Current year"),
+        ("month", "Current month (01-12)"),
+        ("month_name", "Month name"),
+        ("day", "Day of month (01-31)"),
+        ("weekday", "Day of week"),
+        ("hour", "Hour (00-23)"),
+        ("minute", "Minute (00-59)"),
+        ("second", "Second (00-59)"),
+        ("timestamp", "Unix timestamp"),
     };
 
     public static Dictionary<string, string> Snapshot(DateTime now)

@@ -113,10 +113,10 @@ public class TicketVariable : INotifyPropertyChanged
     [System.Text.Json.Serialization.JsonIgnore]
     public string TypeLabel => Type switch
     {
-        VariableType.String => "Texto",
-        VariableType.Number => "Número",
+        VariableType.String => "Text",
+        VariableType.Number => "Number",
         VariableType.Array => "Array",
-        VariableType.Image => "Imagen",
+        VariableType.Image => "Image",
         _ => Type.ToString(),
     };
 

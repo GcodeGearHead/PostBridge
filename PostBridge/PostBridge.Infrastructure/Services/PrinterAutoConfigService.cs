@@ -25,9 +25,9 @@ public class PrinterAutoConfigService : IPrinterAutoConfigService
         new(new[] { "srp-350", "srp-330", "bixolon" },
             80, 203, true, true, "CP858", "Bixolon SRP (80 mm)"),
         new(new[] { "xp-58", "58mm", "rongta rp58", "zjiang zj-58" },
-            58, 203, false, false, "CP437", "Genérica 58 mm"),
+            58, 203, false, false, "CP437", "Generic 58 mm"),
         new(new[] { "xp-80", "xprinter", "80mm", "rongta", "gprinter", "munbyn", "zjiang" },
-            80, 203, true, true, "CP858", "Genérica 80 mm"),
+            80, 203, true, true, "CP858", "Generic 80 mm"),
         new(new[] { "sunmi" },
             58, 203, false, false, "CP858", "Sunmi integrada (58 mm)"),
     };

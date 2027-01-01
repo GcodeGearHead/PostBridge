@@ -248,7 +248,7 @@ public static class TicketHtmlRenderer
         if (colDefs == null || colDefs.Count == 0)
         {
             sb.Append("<div style=\"border:2px dashed #aaa;padding:12px;text-align:center;color:#888;font-size:13px;margin:6px 0;\">");
-            sb.Append($"Tabla: {{{{{WebUtility.HtmlEncode(el.ArrayVariableName ?? "")}}}}}");
+            sb.Append($"Table: {{{{{WebUtility.HtmlEncode(el.ArrayVariableName ?? "")}}}}}");
             sb.Append("</div>");
             return;
         }

@@ -1,85 +1,125 @@
-# PostBridge - ESC/POS Thermal Printer Bridge
+# PostBridge — Windows Thermal Printer App & ESC/POS Print Bridge
 
-PostBridge is a desktop application designed to serve as a communication bridge (middleware) between web applications (such as cloud-based Point of Sale / POS systems) and local thermal printers using the standard ESC/POS protocol. In addition to acting as a print server, PostBridge includes a powerful interactive visual designer that allows users to create, preview, and save ticket templates without writing code.
+Design and print receipts, to-do lists, notes, and small tickets from a Windows PC. PostBridge combines a visual ticket designer, a live preview, and a local HTTP print API for thermal receipt printers.
 
----
+![PostBridge ticket designer on Windows with a POS-58 printer selected, English editing tools, live receipt preview, and Print ticket button](images/postbridge-v2-thermal-printer-designer.png)
 
-## Ticket Designer Interface
+**Start here:** [Installation](#installation) · [How to use PostBridge](How%20To%20Use.md) · [Troubleshooting](#troubleshooting) · [Original project](https://github.com/jeffercbs/PostBridge)
 
-![PostBridge Interface](images/app_screenshot.png)
+## What can I print?
 
----
+- Shopping lists, task lists, reminders, and workshop notes.
+- Funny messages and miniature receipts.
+- Tickets with text, logos, QR codes, barcodes, separators, and columns.
+- Reusable templates with variables for dates, times, and other values.
 
-## Key Features
+Use the visual designer for everyday printing, or send jobs from your own software through the local print bridge.
 
-### 1. Interactive Ticket Designer (Visual Designer)
-* **Block-Based Editor:** Design the ticket structure by adding, reordering (moving up/down), or deleting blocks.
-* **Supported Components:**
-  * **Text:** Titles, descriptions, and custom notes.
-  * **QR Codes:** Generate and embed QR codes for links, quick payments, or electronic invoicing.
-  * **Barcodes:** Insert standard product barcodes.
-  * **Logos and Images:** Add company branding or logos directly to the ticket header.
-  * **Separators and Spacers:** Add dividing lines and blank spaces for formatting.
-  * **Columns and Dynamic Tables:** Design item lists and prices with column alignments.
-* **Real-Time Preview:** View exactly how the ticket will print on thermal paper interactively.
-* **Template Configuration:** Define paper size (e.g., 80 mm or 58 mm), fonts (e.g., Consolas), and manage multiple templates (Create, Rename, Duplicate, Delete).
+## What this fork adds
 
-### 2. Local Print Bridge Server (HTTP Server)
-* **Integrated HTTP Server:** Exposes a local web service (REST API) running in the background.
-* **Web Compatibility:** Allows any web application to send print jobs in structured formats (such as JSON or HTML) via standard HTTP POST requests.
-* **HTML-to-Ticket Renderer:** Interprets HTML layouts and translates them directly into ESC/POS commands compatible with your thermal printer.
+- A **Printer** selector and **Print ticket** button above the live preview.
+- **POS-58** selected by default when that Windows printer is available; otherwise the first available printer is selected.
+- Visible print status and protection against repeated clicks while a job is being sent.
+- English element labels, variable descriptions, and printer messages.
+- A standalone Windows desktop build targeting **.NET 11**, with Windows App SDK 2.7.2 and storage suitable for an unpackaged app.
 
-### 3. Connectivity and Printer Configuration
-* **Multiple Connection Types (Transports):**
-  * **Direct USB:** Native low-level connection (WinUSB) for USB thermal printers.
-  * **Serial/COM Port:** Support for virtual COM ports and traditional serial connections.
-  * **Network/TCP Raw:** Send direct commands to network or Wi-Fi printers via TCP sockets.
-* **Automatic Detection:** Uses an auto-configuration and discovery service to identify and link locally connected printers.
+The standalone x64 build has been used successfully with a USB **58 mm POS-58 / HOP-E58** printer through its installed Windows driver. Other printers and connection types have not been verified in this fork.
 
-### 4. Production Robustness
-* **Print Queue Service:** Manages concurrent requests sequentially, ensuring tickets are not mixed up or lost during high-volume sales.
-* **Request Logging (Logs):** Stores a local record in SQLite of all received requests, printed tickets, and error states for auditing and troubleshooting in the Requests view.
+## Installation
 
----
+### Use a prepared desktop build
 
-## Project Architecture
+If you have been supplied with a desktop build of this fork:
 
-The code is structured following Clean Architecture principles to maximize maintainability and decouple infrastructure details:
+1. Install the printer's Windows driver, connect the printer, and load thermal paper.
+2. Confirm that another Windows application can print to it.
+3. Install the **.NET 11 runtime, x64** from [Microsoft .NET downloads](https://dotnet.microsoft.com/download/dotnet/11.0). The SDK is needed only for building from source.
+4. Extract or copy the **entire application folder** to a permanent location.
+5. Open **PostBridge.exe**. Create a shortcut to it if desired.
+6. Open **Ticket designer**, choose **58 mm** for a POS-58, select the printer, and click **Print ticket**.
 
-* **PostBridge (Presentation - WinUI 3):** Intuitive graphical designer interface, connections section, and request monitoring.
-* **PostBridge.Application:** Use cases logic (e.g., PrintTicketUseCase, EncodeTicketUseCase, GetPrintersUseCase).
-* **PostBridge.Domain:** Business entities, enumerations, and contracts/interfaces of the core system (e.g., IEscPosEncoder, IPrinterService).
-* **PostBridge.Infrastructure:** Low-level implementations such as the logs database (SQLite), the web server (HttpBridgeServer), ESC/POS encoders, and transport drivers (UsbDriverService, NetworkRawTransport, SerialRawTransport).
+Keep the DLLs, assets, and other files beside the executable. Moving only `PostBridge.exe` will break the app. A build made with the command below bundles the Windows App SDK runtime; it still uses the installed .NET runtime.
 
----
+**Release status:** this update is currently prepared locally. No new downloadable release or installer is published by these changes. Older upstream installers may not contain the features shown here.
 
-## Local Execution
+### Build from source on Windows
 
-### Prerequisites
+Requirements:
 
-To build and run this project in your local environment, ensure you have the following installed:
+- A Windows x64 PC. This fork was exercised on Windows 11.
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+- Visual Studio or Visual Studio Build Tools with Windows/WinUI build components and a Windows SDK. The working local setup uses Visual Studio Build Tools 2022.
+- Internet access for the first NuGet package restore.
 
-1. **.NET 8.0 SDK** ([Download .NET](https://dotnet.microsoft.com/download)).
-2. **Visual Studio 2022** (version 17.8 or later recommended) with the following workloads:
-   * **.NET desktop development** workload.
-   * **Universal Windows Platform development** or Windows App SDK (WinUI 3).
-3. **ESC/POS Thermal Printer** (optional for physical testing; a serial port/printer emulator can also be used).
+Open PowerShell at the repository root and run:
 
-### Setup and Running Instructions
+```powershell
+dotnet build ".\PostBridge\PostBridge\PostBridge.csproj" -c Debug -p:Platform=x64 -p:WindowsAppSDKSelfContained=true -p:OutputPath=bin\Desktop\
+```
 
-#### Option A: From Visual Studio (Recommended)
-1. Open the `PostBridge.slnx` solution file with Visual Studio 2022.
-2. Restore NuGet packages if necessary (usually automated upon building).
-3. Select the target build platform (e.g., x64 or x86) in the top toolbar instead of Any CPU, as WinUI 3 requires a specific architecture.
-4. Choose the startup project:
-   * **`PostBridge (Package)`**: To run the packaged version (allows clean installation testing).
-   * **`PostBridge`**: To run the unpackaged application directly.
-5. Press **F5** or click the play/debug button.
+Launch:
 
-#### Option B: From the Command Line (dotnet CLI)
-To run the unpackaged application directly from the terminal:
-1. Open a command prompt (PowerShell or CMD) in the project root.
-2. Run the command:
-   ```pwsh
-   dotnet run --project PostBridge/PostBridge/PostBridge.csproj -c Debug -f net8.0-windows10.0.19041.0
-   ```
+```powershell
+& ".\PostBridge\PostBridge\bin\Desktop\PostBridge.exe"
+```
+
+Build the main `.csproj` for this standalone version. The legacy package project is not the installation route documented here. The .NET SDK alone may not supply all WinUI build tooling; install the Windows build components if the build reports missing XAML or packaging tasks.
+
+The resulting `bin\Desktop` folder is the app folder. Build tools and `obj` directories are not required to run an already built app. Keep the application folder and .NET runtime.
+
+## Print your first 58 mm ticket
+
+1. Open **Ticket designer** and click **New**.
+2. Set **Paper size** to **58 mm**.
+3. Click **Add Text** and enter a short message or list.
+4. Add a logo or QR code if you want one, then check **Live Preview**.
+5. Confirm **POS-58** in the **Printer** selector.
+6. Click **Print ticket** once.
+
+A successful submission displays **Ticket sent to POS-58.** This confirms that the software accepted the job; check the actual paper output too.
+
+For editing blocks, managing templates, and solving common problems, see [How To Use](How%20To%20Use.md).
+
+## Local HTTP print API
+
+Keep PostBridge running with its connector enabled. The local endpoint in the verified setup is `http://localhost:8080`; use the address displayed in your app if it differs.
+
+List printers:
+
+```powershell
+Invoke-RestMethod "http://localhost:8080/printers"
+```
+
+Print the active saved ticket:
+
+```powershell
+$job = @{
+    printerName = "POS-58"
+    paperWidthMm = 58
+    variables = @{}
+} | ConvertTo-Json
+
+Invoke-RestMethod "http://localhost:8080/print" `
+    -Method Post -ContentType "application/json" -Body $job
+```
+
+The `printerName` must match the installed Windows printer name. This request prints a real ticket. The **Connector** page documents additional endpoints and integration options.
+
+## Troubleshooting
+
+| Problem | What to check |
+| --- | --- |
+| Printer missing | Turn it on, connect USB, install its Windows driver, and use **Printers → Refresh**. |
+| Ticket is clipped or too wide | Select **58 mm** for POS-58 paper and check the printer's Windows paper settings. |
+| App reports success but no paper appears | Check power, paper orientation, printer error lights, and the Windows print queue. |
+| App will not start | Keep the complete app folder together and install the matching .NET 11 x64 runtime. |
+| Normal Windows printing stopped after selecting WebUSB | Restore the native driver in **Printers**. Ordinary USB printing through Windows does not require WebUSB. |
+| No new Print ticket button | Run this fork's current standalone build rather than an older upstream package. |
+
+## Project and attribution
+
+PostBridge was originally created by [jeffercbs](https://github.com/jeffercbs). This fork builds on [the original PostBridge repository](https://github.com/jeffercbs/PostBridge), with changes for straightforward desktop printing and English operation.
+
+The source is organised into the WinUI desktop app, application use cases, domain entities, and infrastructure for printers, rendering, storage, and the HTTP bridge.
+
+No new licence is assigned by this update. No standalone licence file was found in this checkout; check the upstream project's terms before redistributing source or binaries.

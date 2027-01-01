@@ -93,7 +93,7 @@ public class UsbDriverService : IUsbDriverService
     public async Task<DriverOperationResult> InstallWebUsbDriverAsync(PrinterInfo printer)
     {
         if (printer is null || printer.VendorId == 0 || printer.ProductId == 0)
-            return new DriverOperationResult { Success = false, Message = "Dispositivo USB no válido." };
+            return new DriverOperationResult { Success = false, Message = "Invalid USB device." };
 
         string workDir = Path.Combine(Path.GetTempPath(), "PostBridge", "winusb_" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(workDir);
@@ -111,7 +111,7 @@ public class UsbDriverService : IUsbDriverService
             Success = ok,
             RequiresElevation = code == ELEVATION_DECLINED,
             Message = ok
-                ? "WinUSB instalado. La impresora ahora es accesible por WebUSB y no estará disponible para la impresión normal de Windows hasta que restaures el driver."
+                ? "WinUSB installed. The printer is now accessible through WebUSB. Restore the native driver to use normal Windows printing."
                 : DescribeFailure(code, output),
         };
     }
@@ -119,7 +119,7 @@ public class UsbDriverService : IUsbDriverService
     public async Task<DriverOperationResult> RestoreNativeDriverAsync(PrinterInfo printer)
     {
         if (printer is null || string.IsNullOrEmpty(printer.Id))
-            return new DriverOperationResult { Success = false, Message = "Dispositivo USB no válido." };
+            return new DriverOperationResult { Success = false, Message = "Invalid USB device." };
 
         string instanceId = printer.Id.Replace("\"", "");
         string ps =
@@ -138,7 +138,7 @@ public class UsbDriverService : IUsbDriverService
             Success = ok,
             RequiresElevation = code == ELEVATION_DECLINED,
             Message = ok
-                ? "Driver nativo restaurado. La impresora vuelve a estar disponible para Windows."
+                ? "Native driver restored. The printer is available to Windows again."
                 : DescribeFailure(code, output),
         };
     }
@@ -214,14 +214,14 @@ DeviceName       = ""{Sanitize(printer.Name)} (WebUSB)""
         try
         {
             using var p = Process.Start(psi);
-            if (p == null) return (ELEVATION_FAILED, "No se pudo iniciar el proceso elevado.");
+            if (p == null) return (ELEVATION_FAILED, "Could not start the process with administrator permissions.");
             await p.WaitForExitAsync();
             string output = File.Exists(outFile) ? await File.ReadAllTextAsync(outFile) : string.Empty;
             return (p.ExitCode, output);
         }
         catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
         {
-            return (ELEVATION_DECLINED, "El usuario canceló la solicitud de permisos de administrador.");
+            return (ELEVATION_DECLINED, "The user cancelled the administrator permission request.");
         }
         catch (Exception ex)
         {
@@ -236,20 +236,20 @@ DeviceName       = ""{Sanitize(printer.Name)} (WebUSB)""
     private static string DescribeFailure(int code, string output)
     {
         if (code == ELEVATION_DECLINED)
-            return "Operación cancelada: se requieren permisos de administrador.";
+            return "Operation cancelled: administrator permissions are required.";
         if (code == ELEVATION_FAILED)
-            return "No se pudo elevar la operación. " + output;
+            return "Could not obtain administrator permissions. " + output;
 
         string trimmed = (output ?? string.Empty).Trim();
         if (trimmed.IndexOf("firma", StringComparison.OrdinalIgnoreCase) >= 0 ||
             trimmed.IndexOf("sign", StringComparison.OrdinalIgnoreCase) >= 0)
         {
-            trimmed += "\n\nNota: en Windows moderno el paquete WinUSB debe estar firmado. " +
-                       "Para producción, firma el INF mediante el Hardware Dev Center (attestation signing).";
+            trimmed += "\n\nNote: modern Windows requires a signed WinUSB package. " +
+                       "For production, sign the INF through the Hardware Dev Center (attestation signing).";
         }
         return string.IsNullOrWhiteSpace(trimmed)
-            ? $"pnputil terminó con código {code}."
-            : $"pnputil (código {code}):\n{trimmed}";
+            ? $"pnputil exited with code {code}."
+            : $"pnputil (code {code}):\n{trimmed}";
     }
 
     private static DriverMode ModeFromService(string service) =>

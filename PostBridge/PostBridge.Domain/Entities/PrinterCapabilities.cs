@@ -35,7 +35,7 @@ public class PrinterCapabilities
     public int Speed { get; set; } = 80;
 
     /// <summary>Human-readable confidence note about how this was derived.</summary>
-    public string Source { get; set; } = "Valores genéricos";
+    public string Source { get; set; } = "Generic defaults";
 
     /// <summary>How confident the recommendation is (0-100).</summary>
     public int Confidence { get; set; } = 40;

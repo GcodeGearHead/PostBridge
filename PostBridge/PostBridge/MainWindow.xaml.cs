@@ -80,14 +80,14 @@ namespace PostBridge
 
         public MainWindow()
         {
-            if (Windows.Storage.ApplicationData.Current.LocalSettings.Values["AppLanguage"] is string savedLang)
+            if (Microsoft.Windows.Storage.ApplicationData.GetForUnpackaged("PostBridge", "PostBridge").LocalSettings.Values.TryGetValue("AppLanguage", out var savedAppLanguage) && savedAppLanguage is string savedLang)
             {
-                Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = savedLang;
+                Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = savedLang;
             }
 
             InitializeComponent();
 
-            if (Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride == "es-ES")
+            if (Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride == "es-ES")
             {
                 LanguageComboBox.SelectedIndex = 1;
             }
@@ -96,12 +96,12 @@ namespace PostBridge
                 LanguageComboBox.SelectedIndex = 0;
             }
 
-            if (Windows.Storage.ApplicationData.Current.LocalSettings.Values["AppTheme"] is int themeIdx && themeIdx is >= 0 and <= 2)
+            if (Microsoft.Windows.Storage.ApplicationData.GetForUnpackaged("PostBridge", "PostBridge").LocalSettings.Values.TryGetValue("AppTheme", out var savedAppTheme) && savedAppTheme is int themeIdx && themeIdx is >= 0 and <= 2)
             {
                 ThemeComboBox.SelectedIndex = themeIdx;
             }
 
-            if (Windows.Storage.ApplicationData.Current.LocalSettings.Values["AppMica"] is bool micaOn)
+            if (Microsoft.Windows.Storage.ApplicationData.GetForUnpackaged("PostBridge", "PostBridge").LocalSettings.Values.TryGetValue("AppMica", out var savedAppMica) && savedAppMica is bool micaOn)
             {
                 MicaToggleSwitch.IsOn = micaOn;
             }
@@ -119,7 +119,7 @@ namespace PostBridge
             }
             catch { }
 
-            var dbPath = Path.Combine(ApplicationData.Current.LocalFolder.Path, "postbridge.db");
+            var dbPath = Path.Combine(System.IO.Directory.CreateDirectory(Microsoft.Windows.Storage.ApplicationData.GetForUnpackaged("PostBridge", "PostBridge").LocalPath).FullName, "postbridge.db");
             _ticketRepo = new SqlitePrintedTicketRepository(dbPath);
             _requestRepo = new SqliteRequestLogRepository(dbPath);
 
@@ -140,7 +140,7 @@ namespace PostBridge
 
             // Persisted connector settings (network mode + CORS origins).
             _settingsStore = new JsonAppSettingsStore(
-                Path.Combine(ApplicationData.Current.LocalFolder.Path, "app_settings.json"));
+                Path.Combine(System.IO.Directory.CreateDirectory(Microsoft.Windows.Storage.ApplicationData.GetForUnpackaged("PostBridge", "PostBridge").LocalPath).FullName, "app_settings.json"));
             _settings = _settingsStore.Load();
             _networkExposed = _settings.ExposeOnNetwork;
             NetworkToggle.IsOn = _networkExposed;
@@ -435,7 +435,7 @@ namespace PostBridge
                 SetStatus(_res.GetString("StatusStartingTitle"), _res.GetString("StatusStartingSub"), StatusKind.Warning);
 
                 await _server.StopAsync();
-                string templatePath = Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "ticket_layout.json");
+                string templatePath = Path.Combine(System.IO.Directory.CreateDirectory(Microsoft.Windows.Storage.ApplicationData.GetForUnpackaged("PostBridge", "PostBridge").LocalPath).FullName, "ticket_layout.json");
                 await _server.StartAsync(BridgePort, templatePath, _networkExposed, _settings.AllowedOrigins);
                 _server.UpdateSettings(_settings);
 
@@ -544,6 +544,13 @@ namespace PostBridge
             {
                 var printers = (await _getPrintersUseCase.ExecuteAsync())?.ToList();
                 _trayPrinters = printers ?? new();
+                var selectedPrinter = DesignerPrinterComboBox.SelectedItem as string;
+                var printerNames = _trayPrinters.Select(p => p.Name).ToList();
+                DesignerPrinterComboBox.ItemsSource = printerNames;
+                DesignerPrinterComboBox.SelectedItem = printerNames.FirstOrDefault(n => n == selectedPrinter)
+                    ?? printerNames.FirstOrDefault(n => string.Equals(n, "POS-58", StringComparison.OrdinalIgnoreCase))
+                    ?? printerNames.FirstOrDefault();
+                PrintDesignerButton.IsEnabled = printerNames.Count > 0;
                 int count = printers?.Count ?? 0;
                 PillPrinters.Text = count == 1
                     ? _res.GetString("PillPrintersOne")
@@ -559,6 +566,39 @@ namespace PostBridge
             }
         }
 
+        private async void PrintDesigner_Click(object sender, RoutedEventArgs e)
+        {
+            if (DesignerPrinterComboBox.SelectedItem is not string printerName || _activeTemplate == null)
+            {
+                DesignerPrintStatus.Text = "Select a printer and ticket first.";
+                return;
+            }
+            PrintDesignerButton.IsEnabled = false;
+            DesignerPrintStatus.Text = "Sending ticket...";
+            try
+            {
+                SyncAndSave();
+                var job = new PrintJob
+                {
+                    PrinterName = printerName,
+                    TicketId = _activeTemplate.Id,
+                    PaperWidthMm = _activeTemplate.PaperWidthMm,
+                    FontFamily = _activeTemplate.FontFamily,
+                    Elements = TicketElements.Select(CloneElement).ToList(),
+                    LegacyVariables = BuildPreviewTokens()
+                };
+                bool ok = await _printTicketUseCase.ExecuteAsync(job, "Ticket designer");
+                DesignerPrintStatus.Text = ok ? $"Ticket sent to {printerName}." : $"Printing failed: {job.ErrorMessage}";
+            }
+            catch (Exception ex)
+            {
+                DesignerPrintStatus.Text = $"Printing failed: {ex.Message}";
+            }
+            finally
+            {
+                PrintDesignerButton.IsEnabled = true;
+            }
+        }
         private async void RefreshPrinters_Click(object sender, RoutedEventArgs e)
         {
             _usbLoadedOnce = true;
@@ -1094,7 +1134,7 @@ namespace PostBridge
         private void ThemeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (ThemeComboBox == null) return;
-            Windows.Storage.ApplicationData.Current.LocalSettings.Values["AppTheme"] = ThemeComboBox.SelectedIndex;
+            Microsoft.Windows.Storage.ApplicationData.GetForUnpackaged("PostBridge", "PostBridge").LocalSettings.Values["AppTheme"] = ThemeComboBox.SelectedIndex;
             ApplyThemeFromSelection();
         }
 
@@ -1133,7 +1173,7 @@ namespace PostBridge
             if (_isInitializing || LanguageComboBox == null) return;
 
             string selectedLang = LanguageComboBox.SelectedIndex == 1 ? "es-ES" : "en-US";
-            if (Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride == selectedLang) return;
+            if (Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride == selectedLang) return;
 
             // Apply immediately by rebuilding the window under the new language (no restart).
             ((App)Microsoft.UI.Xaml.Application.Current).SwitchLanguage(selectedLang);
@@ -1156,7 +1196,7 @@ namespace PostBridge
         {
             bool on = MicaToggleSwitch?.IsOn ?? true;
             ApplyMica(on);
-            Windows.Storage.ApplicationData.Current.LocalSettings.Values["AppMica"] = on;
+            Microsoft.Windows.Storage.ApplicationData.GetForUnpackaged("PostBridge", "PostBridge").LocalSettings.Values["AppMica"] = on;
         }
 
         private void ApplyMica(bool on)
@@ -1255,10 +1295,10 @@ namespace PostBridge
         private int _previewVersion;
 
         private static string TemplatesFilePath =>
-            Path.Combine(ApplicationData.Current.LocalFolder.Path, "ticket_templates.json");
+            Path.Combine(System.IO.Directory.CreateDirectory(Microsoft.Windows.Storage.ApplicationData.GetForUnpackaged("PostBridge", "PostBridge").LocalPath).FullName, "ticket_templates.json");
 
         private static string LayoutFilePath =>
-            Path.Combine(ApplicationData.Current.LocalFolder.Path, "ticket_layout.json");
+            Path.Combine(System.IO.Directory.CreateDirectory(Microsoft.Windows.Storage.ApplicationData.GetForUnpackaged("PostBridge", "PostBridge").LocalPath).FullName, "ticket_layout.json");
 
         private void LoadProject()
         {
@@ -2362,7 +2402,7 @@ namespace PostBridge
             var file = await picker.PickSingleFileAsync();
             if (file == null) return null;
 
-            var dest = await ApplicationData.Current.LocalFolder.CreateFolderAsync("ticket_assets", CreationCollisionOption.OpenIfExists);
+            var dest = await (await Windows.Storage.StorageFolder.GetFolderFromPathAsync(System.IO.Directory.CreateDirectory(Microsoft.Windows.Storage.ApplicationData.GetForUnpackaged("PostBridge", "PostBridge").LocalPath).FullName)).CreateFolderAsync("ticket_assets", CreationCollisionOption.OpenIfExists);
             var copy = await file.CopyAsync(dest, $"{Guid.NewGuid()}{file.FileType}", NameCollisionOption.ReplaceExisting);
             return copy.Path;
         }

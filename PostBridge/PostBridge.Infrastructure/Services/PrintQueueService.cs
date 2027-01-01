@@ -118,7 +118,7 @@ public class PrintQueueService : IPrintQueueService
             try
             {
                 ok = await _printUseCase.ExecuteAsync(item.Job);
-                if (!ok) error = item.Job.ErrorMessage ?? "La impresora rechazó el trabajo.";
+                if (!ok) error = item.Job.ErrorMessage ?? "The printer rejected the job.";
             }
             catch (Exception ex)
             {

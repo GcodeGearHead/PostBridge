@@ -850,7 +850,7 @@
                                    FontSize="12"
                                    TextWrapping="Wrap"
                                    IsTextSelectionEnabled="True"
-                                   Text="{}{ &quot;id&quot;: &quot;EPSON TM-T20&quot;, &quot;name&quot;: &quot;EPSON TM-T20&quot;, &quot;isOnline&quot;: true, &quot;isThermal&quot;: true }&#x0a;// 404 si la impresora no existe"/>
+                                   Text="{}{ &quot;id&quot;: &quot;EPSON TM-T20&quot;, &quot;name&quot;: &quot;EPSON TM-T20&quot;, &quot;isOnline&quot;: true, &quot;isThermal&quot;: true }&#x0a;// 404 if the printer does not exist"/>
                       </Border>
                     </StackPanel>
                   </Expander>
@@ -2174,10 +2174,12 @@
                   <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                           BorderThickness="0,0,0,1"
                           Padding="20,16">
-                    <TextBlock FontWeight="SemiBold"
-                               FontSize="16"
-                               Foreground="White"
-                               x:Uid="LocString54"/>
+                    <StackPanel Spacing="10">
+                      <TextBlock FontWeight="SemiBold" FontSize="16" Foreground="White" x:Uid="LocString54"/>
+                      <ComboBox x:Name="DesignerPrinterComboBox" Header="Printer" HorizontalAlignment="Stretch" PlaceholderText="Select a printer"/>
+                      <Button x:Name="PrintDesignerButton" Content="Print ticket" Click="PrintDesigner_Click" HorizontalAlignment="Stretch" IsEnabled="False"/>
+                      <TextBlock x:Name="DesignerPrintStatus" TextWrapping="Wrap" Foreground="White"/>
+                    </StackPanel>
                   </Border>
                   <ScrollViewer Grid.Row="1"
                                 Background="#252525"

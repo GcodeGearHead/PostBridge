@@ -46,8 +46,8 @@ namespace PostBridge
         {
             if (string.IsNullOrWhiteSpace(language)) return;
 
-            Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = language;
-            Windows.Storage.ApplicationData.Current.LocalSettings.Values["AppLanguage"] = language;
+            Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = language;
+            Microsoft.Windows.Storage.ApplicationData.GetForUnpackaged("PostBridge", "PostBridge").LocalSettings.Values["AppLanguage"] = language;
 
             if (_window is MainWindow mw)
                 await mw.PrepareForLanguageSwitchAsync();

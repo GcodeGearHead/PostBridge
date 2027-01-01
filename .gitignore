@@ -91,3 +91,27 @@ Thumbs.db
 *.local.json
 .env
 .env.*
+
+# Generated Windows application packages and bundle metadata
+AppPackages/
+BundleArtifacts/
+*.assets.cache
+*.msix
+*.msixbundle
+*.appx
+*.appxbundle
+*.appxsym
+*.appxupload
+*.msixupload
+*.pdb
+*.binlog
+*.log
+
+# Local application state and ticket data (not source templates)
+app_settings.json
+ticket_templates.json
+ticket_layout.json
+ticket_assets/
+
+# Machine-specific publishing settings
+*.pubxml.user

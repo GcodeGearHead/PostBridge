@@ -35,14 +35,14 @@ public class TicketElement : INotifyPropertyChanged
     [JsonIgnore]
     public string TypeLabel => ElementType switch
     {
-        "Text" => "Texto",
+        "Text" => "Text",
         "QRCode" => "QR",
-        "Barcode" => "Código de barras",
-        "Image" => "Imagen / logo",
-        "Separator" => "Separador",
-        "Columns" => "Columnas",
-        "ArrayTable" => "Tabla dinámica",
-        "Space" => "Espacio",
+        "Barcode" => "Barcode",
+        "Image" => "Image / logo",
+        "Separator" => "Separator",
+        "Columns" => "Columns",
+        "ArrayTable" => "Dynamic table",
+        "Space" => "Space",
         _ => ElementType,
     };
 
@@ -57,13 +57,13 @@ public class TicketElement : INotifyPropertyChanged
             if (ElementType == "Separator")
                 return "————————";
             if (ElementType == "Space")
-                return SpaceLines <= 1 ? "Espacio (1 línea)" : $"Espacio ({SpaceLines} líneas)";
+                return SpaceLines <= 1 ? "Space (1 line)" : $"Space ({SpaceLines} lines)";
             if (ElementType == "Image")
                 return string.IsNullOrEmpty(ImagePath)
-                    ? (!string.IsNullOrEmpty(DynamicImageVariable) ? $"{{{{{{DynamicImageVariable}}}}}}" : "(sin imagen)")
+                    ? (!string.IsNullOrEmpty(DynamicImageVariable) ? $"{{{{{{DynamicImageVariable}}}}}}" : "(no image)")
                     : System.IO.Path.GetFileName(ImagePath);
             if (ElementType == "ArrayTable")
-                return string.IsNullOrEmpty(ArrayVariableName) ? "(sin variable)" : $"{{{{{ArrayVariableName}}}}}";
+                return string.IsNullOrEmpty(ArrayVariableName) ? "(no variable)" : $"{{{{{ArrayVariableName}}}}}";
             var c2 = ContentPreview ?? string.Empty;
             return string.IsNullOrWhiteSpace(c2) ? TypeLabel : (c2.Length > 40 ? c2[..40] + "…" : c2);
         }
