@@ -115,3 +115,6 @@ ticket_assets/
 
 # Machine-specific publishing settings
 *.pubxml.user
+
+# Installer payloads and setup executables
+/artifacts/

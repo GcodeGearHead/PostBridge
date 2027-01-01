@@ -29,22 +29,23 @@ The standalone x64 build has been used successfully with a USB **58 mm POS-58 / 
 
 ### Download and install on Windows
 
-**[Download PostBridge v2.0.0 for Windows x64 (ZIP, approximately 120 MB)](https://github.com/GcodeGearHead/PostBridge/releases/download/v2.0.0/PostBridge-v2.0.0-windows-x64.zip)**
+**[Download PostBridge v2.0.1 Setup.exe for Windows x64 (approximately 132 MB)](https://github.com/GcodeGearHead/PostBridge/releases/download/v2.0.1/PostBridge-2.0.1-windows-x64-Setup.exe)**
 
-[Release notes and SHA256 checksum](https://github.com/GcodeGearHead/PostBridge/releases/tag/v2.0.0) · [All releases](https://github.com/GcodeGearHead/PostBridge/releases)
+[Release notes and SHA256 checksum](https://github.com/GcodeGearHead/PostBridge/releases/tag/v2.0.1) · [All releases](https://github.com/GcodeGearHead/PostBridge/releases)
 
 1. Install your thermal printer's normal **Windows driver**, connect the printer, and load paper. Check that it prints from another Windows application.
-2. Install the **Microsoft .NET 11 runtime for Windows x64** from [Microsoft's .NET 11 download page](https://dotnet.microsoft.com/download/dotnet/11.0). Choose the runtime installer; the SDK is only needed to build from source.
-3. Download the ZIP linked above. Right-click it in File Explorer and choose **Extract All**. Do not run the installer from inside the ZIP.
-4. Open the extracted folder and double-click **Install.cmd**. Close any running PostBridge instance, including its tray icon, first.
-5. The installer copies the app to `%LOCALAPPDATA%\Programs\PostBridge` and creates **Desktop** and **Start menu** shortcuts. Administrator rights are not required.
-6. Launch PostBridge, open **Ticket designer**, choose **58 mm** for POS-58 paper, confirm the printer, and click **Print ticket**.
+2. Download **PostBridge-2.0.1-windows-x64-Setup.exe** above. Close any running PostBridge instance, including its tray icon.
+3. Run Setup.exe and follow the wizard. **Administrator permission is required** for the bundled Microsoft .NET runtime installation.
+4. Setup installs the app, bundles the required .NET runtime installer and Windows App SDK, and creates a Start menu shortcut plus an optional desktop shortcut. **No ZIP extraction or separate .NET download is needed.**
+5. Open PostBridge, choose **Ticket designer**, set **58 mm** for POS-58 paper, confirm the printer, and click **Print ticket**.
 
-The Windows App SDK is bundled. The .NET 11 x64 runtime is required separately. This community release is **unsigned**, so Windows security or your organisation's application policies may warn about or block it. Follow the applicable policy; signing is planned for a future release.
+The default app folder is `%LOCALAPPDATA%\Programs\PostBridge`. The installer includes uninstall support, available through Windows **Settings → Apps → Installed apps**. Templates and settings are stored separately and are preserved when uninstalling the app.
 
-For **portable use**, run `PostBridge\PostBridge.exe` from the extracted folder. Keep the entire `PostBridge` folder intact: copying only the executable will break the app.
+This community release is **unsigned**. Windows security or your organisation's policies may warn about or block it; follow the applicable policy. A setup EXE does not itself establish a trusted publisher identity.
 
-To uninstall, close the app and remove `%LOCALAPPDATA%\Programs\PostBridge` and its shortcuts. Templates and settings are stored separately and are preserved by these steps.
+The installer was tested on the maintainer's Windows 11 PC with an existing .NET installation: fresh-folder installation, reinstall over experimental runtime files, app startup, POS-58 detection, and a successful print request. A clean Windows machine without .NET has not been tested.
+
+For the older portable ZIP workflow, see the [v2.0.0 release](https://github.com/GcodeGearHead/PostBridge/releases/tag/v2.0.0), which requires a separate .NET 11 x64 runtime.
 
 ### Build from source on Windows
 
